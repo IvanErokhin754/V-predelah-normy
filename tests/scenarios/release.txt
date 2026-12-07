@@ -31,3 +31,6 @@ wait 200
 dev state
 wait 200
 shot scenario_shots/r_h_ending.ppm
+
+wait 550
+dev state

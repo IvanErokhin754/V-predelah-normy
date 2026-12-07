@@ -47,8 +47,46 @@ struct Balance {
     };
     Effect gauge[3] = {Effect::add(-8), Effect::mid(), Effect::add(+6)};  // задание Б
     Effect sector[3] = {Effect::add(-6), Effect::mid(), Effect::add(+8)}; // задание В
+    // Новые задания (вне ТЗ 0.1). Логика та же: пропустить деталь — минус,
+    // отметить её в рамках поручения — к середине, выйти за рамки — плюс.
+    Effect rations[3] = {Effect::add(-7), Effect::mid(), Effect::add(+7)}; // Г. пайки
+    // Д. снимок: [вариант приказа][ответ]
+    Effect headcount[2][3] = {
+        {Effect::add(-8), Effect::mid(), Effect::add(+7)},  // «Сверьте число пленных со списком»
+        {Effect::add(-8), Effect::add(-5), Effect::mid()},  // «Отметьте всех, кто на снимке»
+    };
+    Effect vitals[3] = {Effect::add(-8), Effect::mid(), Effect::add(+6)}; // Е. пульс
+    Effect note[3] = {Effect::add(-6), Effect::mid(), Effect::add(+7)};   // Ж. записка
+    Effect scenario[3] = {Effect::add(-7), Effect::mid(), Effect::add(+7)};
     Effect seal[3] = {Effect::add(-8), Effect::mid(), Effect::add(+6)};   // смена «пломба»
     Effect signal[3] = {Effect::add(-6), Effect::mid(), Effect::add(+8)}; // смена «сигнал»
+    Effect power[3] = {Effect::add(-7), Effect::mid(), Effect::add(+8)};  // смена «рубильник»
+
+    // --- дисциплина конвоя (на рейтинг не влияет; три нарушения — смерть) ---
+    int convoyStrikesToKill = 3;    // сколько предупреждений до расправы
+    int convoyReminder = 25;        // секунд простоя до первого напоминания
+    int convoyStrikeEvery = 15;     // дальше — предупреждение каждые N секунд
+    int convoyShiftReminder = 60;   // в смену можно осмотреться дольше
+    int convoyEveningReminder = 45; // после отбоя — до приказа лечь
+    int convoyLagSeconds = 8;       // отставание от конвоира до предупреждения
+
+    // Тревога: с какого дня начинается каждая ступень (1, 2, 3).
+    // Ступень растёт на 1 после того, как пленный сам обесточил Д-4.
+    int dreadDay1 = 3;
+    int dreadDay2 = 5;
+    int dreadDay3 = 8;
+    // Сколько секунд пленный ждёт после сданных заданий, по ступеням 0–3.
+    int dreadWait0 = 2, dreadWait1 = 10, dreadWait2 = 20, dreadWait3 = 30;
+    // Насколько дольше закрыта утром дверь камеры, по ступеням 0–3.
+    int dreadDoor0 = 0, dreadDoor1 = 4, dreadDoor2 = 9, dreadDoor3 = 14;
+    int dreadWait(int tier) const {
+        const int v[4] = {dreadWait0, dreadWait1, dreadWait2, dreadWait3};
+        return v[tier < 0 ? 0 : (tier > 3 ? 3 : tier)];
+    }
+    int dreadDoor(int tier) const {
+        const int v[4] = {dreadDoor0, dreadDoor1, dreadDoor2, dreadDoor3};
+        return v[tier < 0 ? 0 : (tier > 3 ? 3 : tier)];
+    }
 
     // Читает «ключ = значение». Неизвестный ключ или кривое значение — ошибка
     // с номером строки. При ошибке баланс не меняется.

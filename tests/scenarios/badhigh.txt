@@ -1,15 +1,47 @@
 dev new
+dev norelease
 dev rating 80
 dev endday
 dev state
 wait 30
 dev skipfade
 wait 350
-dev tp 9.5 9.0 90 0
+dev tp 6.6 9.2 90 0
 wait 380
 shot scenario_shots/bh_c_fork_line.ppm
 wait 200
 dev tp 12.5 12.6 180 0
+wait 400
+dev state
 wait 700
+dev state
+shot scenario_shots/ah_a_wake.ppm
+wait 260
+dev state
+shot scenario_shots/ah_b_door_open.ppm
+key E 2
+wait 240
+dev state
+shot scenario_shots/ah_c_prisoner_out.ppm
+dev look -90 -68
+wait 2
+shot scenario_shots/ah_d_body.ppm
+dev look 120 -5
+wait 30
+shot scenario_shots/ah_e_prisoner_follow.ppm
+key W 90
+wait 120
+dev state
+wait 400
+dev state
+shot scenario_shots/ah_f_autopilot.ppm
+key S 30
+wait 600
+dev state
+shot scenario_shots/ah_g_turn.ppm
+wait 260
+shot scenario_shots/ah_h_glow.ppm
+dev state
+wait 1250
 dev state
 shot scenario_shots/bh_g_ending.ppm

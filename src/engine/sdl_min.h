@@ -3,7 +3,7 @@
 // Зачем: проект собирается без установленных заголовков SDL2 — нужна лишь сама
 // библиотека (libSDL2). ABI у SDL 2.0.x стабилен, поэтому объявления ниже
 // совпадают с настоящими. Если хочется собирать с системными заголовками,
-// включи в CMake опцию NORMA_SYSTEM_SDL_HEADERS (см. README).
+// собери с make SYSTEM_SDL_HEADERS=1 (см. README).
 #pragma once
 
 #if defined(NORMA_SYSTEM_SDL_HEADERS)

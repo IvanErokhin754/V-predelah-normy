@@ -1,0 +1,55 @@
+# Проверка ввода для памяти, схемы питания и сортировки.
+
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev tp 12.5 -13.4 0 -25
+dev example 7 2
+dev tp 12.5 -13.4 0 -25
+wait 3
+key E
+wait 65
+key ENTER
+wait 3
+key R
+wait 3
+shot scenario_shots/bank_memory.ppm
+key ENTER
+wait 3
+key 2
+key 1
+key 3
+key ENTER
+wait 60
+dev state
+dev example 8 0
+wait 8
+key ENTER
+wait 3
+shot scenario_shots/bank_power.ppm
+key 1
+key 2
+key ENTER
+wait 60
+dev state
+dev example 9 0
+wait 8
+key ENTER
+wait 3
+shot scenario_shots/bank_sort.ppm
+key 2
+key 3
+key 1
+key ENTER
+wait 60
+dev state

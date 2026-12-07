@@ -16,18 +16,23 @@ const Vec3 kBunkWake{6.55f, 0, 12.6f};      // игрок встаёт с кой
 const Vec3 kEscortAtCell{7.7f, 0, 9.0f};     // конвоир ждёт у двери камеры
 const Vec3 kCorridorAtCell{6.5f, 0, 9.0f};
 const Vec3 kFork{12.5f, 0, 9.0f};            // развилка
-const Vec3 kTestNeck{12.5f, 0, 7.5f};
-const Vec3 kTestInside{12.5f, 0, 5.2f};
-const Vec3 kEscortPost{14.3f, 0, 5.0f};      // место конвоира в помещении для тестов
+const Vec3 kGalleryDoor{12.5f, 0, 7.5f};     // дверь из коридора на галерею
+const Vec3 kGallerySouth{12.9f, 0, 5.6f};    // галерея атриума, южный конец
+const Vec3 kGalleryNorth{12.9f, 0, -7.4f};   // северный конец, у шлюза
+const Vec3 kTestNeck{12.5f, 0, -8.6f};       // проход сквозь стену шахты к шлюзу
+const Vec3 kTestInside{12.5f, 0, -10.8f};
+const Vec3 kEscortPost{14.3f, 0, -11.0f};    // место конвоира в помещении для тестов
+const Vec3 kD4Center{0.6f, 1.3f, -0.25f};    // сектор Д-4 на стене напротив галереи
+const Vec3 kShaftCenter{7.0f, 2.0f, -0.5f};  // середина шахты на игровом ярусе
 const Vec3 kBadNeck{12.5f, 0, 11.4f};
 const Vec3 kBadInside{12.5f, 0, 13.9f};
 const Vec3 kExitLight{1.3f, 0, 9.5f};        // дневной свет у наружной двери
 const Vec3 kHumanAtCell{7.4f, 0, 9.2f};      // человек, открывший камеру
 // Положение камеры перед экраном монитора.
-const Vec3 kMonitorEye{12.5f, 0.9777f, 1.757f};
+const Vec3 kMonitorEye{12.5f, 0.9777f, -14.243f};
 } // namespace spot
 
-enum DoorId { DoorCell, DoorGate, DoorBad, DoorExit, kDoorCount };
+enum DoorId { DoorCell, DoorGate, DoorBad, DoorExit, DoorGallery, kDoorCount };
 
 struct Door {
     Vec3 base;          // центр створки на полу в закрытом положении
@@ -51,6 +56,9 @@ enum InteractId {
     UseSignalNone,
     UseSignalReceived,
     UseSignalRespond,
+    UsePowerLever,
+    UsePowerMark,
+    UsePowerBackup,
     kUseCount
 };
 
@@ -71,6 +79,10 @@ enum LightId {
     LightWing,
     LightBadRoom,
     LightDay,
+    LightPower,
+    LightShaft,   // холодный свет шахты атриума
+    LightGallery, // лампа над галереей
+    LightD4,      // свет сектора Д-4 на стене напротив
     LightRobot,
     kLightCount
 };
@@ -100,6 +112,11 @@ enum ObjectId {
     ObjBtnSignalNone,
     ObjBtnSignalReceived,
     ObjBtnSignalRespond,
+    ObjPowerPanel,
+    ObjPowerLever,
+    ObjPowerGrip,
+    ObjBtnPowerMark,
+    ObjBtnPowerBackup,
     ObjLampCell,
     ObjLampCellDoor,
     ObjLampFork,
@@ -108,6 +125,15 @@ enum ObjectId {
     ObjLampSeal,
     ObjLampWing,
     ObjLampBadRoom,
+    ObjLampPower,
+    ObjLampGate,       // лампа над проходом к шлюзу: виден следующий проём
+    ObjDoorGallery,
+    ObjAtriumWindows,  // редкие тёплые окна камер
+    ObjAtriumLamps,    // лампы под ярусами шахты
+    ObjD4Windows,      // окна сектора Д-4
+    ObjD4Emergency,    // аварийные лампы у дверей Д-4 (резерв)
+    ObjD4Sign,         // табличка «СЕКТОР Д-4»
+    ObjD4Stencil,      // номер Д-4 краской на стене
     ObjStripCell,
     ObjStripBad,
     ObjStripWing,
@@ -119,10 +145,14 @@ enum ObjectId {
     ObjDoorExit,
     ObjRobotBody,
     ObjRobotDark,
+    ObjRobotPanel,
     ObjRobotEye,
     ObjHumanJacket,
     ObjHumanPants,
     ObjHumanSkin,
+    ObjPrisonerCloth,  // другой пленный: серая роба
+    ObjPrisonerSkin,
+    ObjPrisonerFace,   // тёмные провалы глаз и рта
     kObjectCount
 };
 
@@ -135,6 +165,10 @@ public:
     void setScreenTexture(const gfx::Texture& tex) { objects[ObjScreen].tex = tex; }
     // Перерисовывает номерную табличку под номер пленного.
     void setPlate(int prisonerNumber);
+    // Табло пульта «рубильник» (см. texgen::powerPanel); active — смена идёт.
+    void setPowerPanel(int sector, int occupied, int status, bool active);
+    // Положение рубильника: 0 — поднят, 1 — опущен.
+    void setLever(float down);
 
     // --- коллизии ---
     bool solidCell(int cx, int cz) const;
@@ -159,8 +193,11 @@ public:
     std::vector<Interactable> interactables;
 
     // Положение конвоира и человека задаёт игра перед отрисовкой.
-    void placeRobot(const Vec3& pos, float yaw, float bob, float eyeGlow);
+    // eyeOpen > 1 — глаз-щель раскрывается (скример).
+    void placeRobot(const Vec3& pos, float yaw, float bob, float eyeGlow, float eyeOpen = 1.0f);
     void placeHuman(const Vec3& pos, float yaw, bool visible);
+    // Другой пленный. bow — голова опущена (0..1), lean — наклон вперёд (0..1).
+    void placePrisoner(const Vec3& pos, float yaw, bool visible, float bow = 0.0f, float lean = 0.0f);
 
 private:
     struct Box2 {
@@ -177,6 +214,8 @@ private:
     gfx::Texture texSealTag_[2];
     gfx::Texture texInvoice_;
     gfx::Texture texPlate_;
+    gfx::Texture texPower_;
+    int powerShown_ = -1; // что сейчас нарисовано на табло (чтобы не перерисовывать каждый кадр)
 };
 
 } // namespace game

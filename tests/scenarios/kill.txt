@@ -1,0 +1,26 @@
+# Простой у терминала: напоминание 25 с, предупреждения 40 и 55 с, на 70 с — расправа.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+dev tp 12.5 -11.8 90 0
+wait 1600
+dev state
+wait 1000
+dev state
+wait 2600
+dev state
+shot scenario_shots/kill_end.ppm
+
+wait 480
+dev state

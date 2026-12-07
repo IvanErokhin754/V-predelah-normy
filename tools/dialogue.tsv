@@ -1,0 +1,46 @@
+pa	Жильцы сектора Д-# переведены.	Residents of sector Dee # have been transferred.
+pa	Номер #. Подъём. К две—	Number #. Rise. To the d-
+pa	Номер #. Подъём.	Number #. Rise.
+pa	Номер #. Подъём. К двери.	Number #. Rise. To the door.
+human	Эй. Живой?	Эй. Живой?
+human	Комплекс обесточен. Конвоиры стоят.	Комплекс обесточен. Конвоиры стоят.
+human	Выходи. Наружная дверь открыта — иди на свет.	Выходи. Наружная дверь открыта. Иди на свет.
+robot	Подтвердите номер у двери.	Confirm your number at the door.
+robot	Номер подтверждён. Следуйте за конвоиром.	Number verified. Follow the escort.
+robot	Следуйте за конвоиром.	Follow the escort.
+robot	Номер #. Назначено дополнительное наблюдение.	Number #. Additional observation is in effect.
+robot	На проверку. Следуйте за конвоиром.	Proceed to inspection. Follow the escort.
+pa	Рабочее назначение отменено.	Work assignment revoked.
+pa	Вас ожидает индивидуальное собеседование.	An individual interview has been scheduled.
+robot	Займите место у терминала.	Take your place at the terminal.
+pa	Рабочая смена. Сверьте пломбу ящика № # с накладной. Только этот ящик.	Work detail. Compare crate # against the manifest. This crate only.
+pa	Рабочая смена. Пустое крыло. Подтвердите, слышен ли сигнал.	Work detail. Vacant wing. Confirm whether a signal is present.
+robot	Рабочее поручение. Пульт питания на северной стене.	Work detail. Power controls on the north wall.
+pa	Отключите питание сектора Д-#.	Disconnect power to sector Dee #.
+pa	Рабочая смена. Плановое отключение. Обесточьте сектор Д-# рубильником на северной стене.	Work detail. Scheduled outage. Cut power to Dee # using the north wall switch.
+pa	Задания дня приняты. Возвращайтесь в камеру.	Daily reports accepted. Return to your cell.
+pa	Отбой. Свет в камерах отключается.	Lights out. Cell lighting will be switched off.
+robot	Не отставайте.	Keep up.
+robot	Стоять. Выход закрыт.	Stop. Exit sealed.
+robot	Отойдите от двери.	Step away from the door.
+robot	Пропустите конвоира.	Make way for the escort.
+robot	Соблюдайте дистанцию.	Maintain distance.
+robot	Подтвердите номер.	Confirm your number.
+robot	На выход. Следуйте за конвоиром.	Step outside. Follow the escort.
+robot	На выход.	Step outside.
+robot	Выполняйте рабочее задание.	Complete the work detail.
+robot	В камеру.	Return to your cell.
+robot	Отбой. Лягте на койку.	Lights out. Lie down on your bunk.
+robot	Отбой. На койку.	Lights out. To your bunk.
+robot	Нарушение порядка. Номер # списан.	Protocol violated. Number # decommissioned.
+human	...Тут кто-то есть?	Тут кто-то есть?
+robot	Продолжайте.	Proceed.
+pa	Терминал # исправен.	Terminal # operational.
+human	Иду. Иду...	Иду. Иду...
+robot	Номер #. На проверку.	Number #. Proceed to inspection.
+robot	Номер #. Следуйте за конвоиром.	Number #. Follow the escort.
+robot	На проверку.	Proceed to inspection.
+pa	Номер # доставлен. Конвоир номер #: нарушений нет.	Number # delivered. Escort #. No violations.
+robot	Предупреждение.	Warning.
+robot	Последнее предупреждение.	Final warning.
+robot	Не трогайте оборудование без распоряжения.	Do not touch equipment without authorization.

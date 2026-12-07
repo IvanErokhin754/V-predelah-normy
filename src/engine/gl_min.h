@@ -70,7 +70,10 @@ enum : GLenum {
     GL_LINK_STATUS = 0x8B82,
     GL_FRAMEBUFFER_COMPLETE = 0x8CD5,
     GL_COLOR_ATTACHMENT0 = 0x8CE0,
-    GL_FRAMEBUFFER = 0x8D40
+    GL_DEPTH_ATTACHMENT = 0x8D00,
+    GL_FRAMEBUFFER = 0x8D40,
+    GL_RENDERBUFFER = 0x8D41,
+    GL_DEPTH_COMPONENT24 = 0x81A6
 };
 
 // X-макрос: (тип результата, имя, параметры)
@@ -85,6 +88,7 @@ enum : GLenum {
     X(void, glDepthMask, (GLboolean flag))                                                        \
     X(GLenum, glGetError, (void))                                                                 \
     X(const GLubyte*, glGetString, (GLenum name))                                                 \
+    X(void, glFinish, ())                                                                       \
     X(void, glPixelStorei, (GLenum pname, GLint param))                                           \
     X(void, glReadPixels,                                                                         \
       (GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, void* data))           \
@@ -132,6 +136,10 @@ enum : GLenum {
     X(void, glUniform3fv, (GLint loc, GLsizei count, const GLfloat* v))                           \
     X(void, glUniformMatrix4fv, (GLint loc, GLsizei count, GLboolean transpose, const GLfloat* v))\
     X(void, glGenFramebuffers, (GLsizei n, GLuint* f))                                            \
+    X(void, glGenRenderbuffers, (GLsizei n, GLuint* r))                                           \
+    X(void, glBindRenderbuffer, (GLenum target, GLuint r))                                        \
+    X(void, glRenderbufferStorage, (GLenum target, GLenum format, GLsizei w, GLsizei h))          \
+    X(void, glFramebufferRenderbuffer, (GLenum target, GLenum attach, GLenum rbTarget, GLuint r)) \
     X(void, glDeleteFramebuffers, (GLsizei n, const GLuint* f))                                   \
     X(void, glBindFramebuffer, (GLenum target, GLuint f))                                         \
     X(void, glFramebufferTexture2D,                                                               \

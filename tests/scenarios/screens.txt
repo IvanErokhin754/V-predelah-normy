@@ -1,0 +1,45 @@
+# Четыре экрана заданий Г–Ж (dev tasks); текст на мониторе выводится чётко.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev tasks 4 5
+dev tp 12.5 -13.4 0 -25
+wait 3
+key E
+wait 60
+key ENTER
+wait 5
+shot scenario_shots/scr_a_rations.ppm
+key 1
+key ENTER
+wait 80
+key ENTER
+wait 5
+shot scenario_shots/scr_b_photo.ppm
+key ESC
+wait 60
+dev tasks 7 8
+key E
+wait 60
+key ENTER
+wait 3
+key R
+wait 70
+shot scenario_shots/scr_c_vitals.ppm
+key 2
+key ENTER
+wait 80
+key ENTER
+wait 5
+shot scenario_shots/scr_d_note.ppm
+dev state

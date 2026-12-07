@@ -1,0 +1,18 @@
+# Проход галереи с W: за 390 кадров (6,5 с) игрок доходит от двери до шлюза.
+# Упор в перила: x не меньше 12,2.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev tp 12.9 6.6 0 0
+wait 3
+dev state
+key W 390
+wait 392
+dev state
+dev tp 12.6 0.0 -90 0
+wait 3
+key W 120
+wait 122
+dev state

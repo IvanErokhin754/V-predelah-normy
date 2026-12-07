@@ -69,7 +69,16 @@ const int kMaxLights = 16;
 
 struct RenderTarget {
     GLuint fbo = 0;
+    GLuint depth = 0; // буфер глубины (для 3D-сцены)
     Texture color;
+};
+
+// Туман сцены. Плотность растёт с высотой относительно камеры: в шахте
+// дальние ярусы сначала теряют детали, потом силуэты, потом свет ламп.
+struct Fog {
+    float density = 0.085f;
+    float heightGain = 0.0f; // прибавка к плотности на каждый метр по высоте (сверх 2 м)
+    Vec3 color{0, 0, 0};
 };
 
 struct Rgba {
@@ -83,12 +92,14 @@ public:
     // --- куда рисуем ---
     void bindScreen(int width, int height);
     void bindTarget(const RenderTarget& target);
-    RenderTarget makeTarget(int width, int height);
+    // depth — с буфером глубины; nearest — без сглаживания при увеличении.
+    RenderTarget makeTarget(int width, int height, bool depth = false, bool nearest = false);
+    void resizeTarget(RenderTarget& target, int width, int height);
     void clear(float r, float g, float b);
 
     // --- 3D ---
     void beginWorld(const Mat4& viewProj, const Vec3& camPos, const std::vector<Light>& lights,
-                    const Vec3& ambient, float fogDensity);
+                    const Vec3& ambient, const Fog& fog);
     // emissive — собственное свечение (лампы, экран); lit — доля внешнего света.
     void drawMesh(const Mesh& mesh, const Texture& tex, const Mat4& model,
                   const Vec3& tint = Vec3{1, 1, 1}, float emissive = 0, float lit = 1);
@@ -107,6 +118,11 @@ public:
     void crtBackground(float time, bool ripple);
     // Виньетка и зерно поверх готового кадра.
     void vignette(float time, float strength);
+    // Вывод сцены из пониженного разрешения на экран: пиксели без сглаживания,
+    // VHS-слой (шум, расслоение цвета по ярким краям) и срыв изображения glitch 0..1.
+    void present(const Texture& scene, float time, float noise, float glitch);
+    // Картинка в прямоугольнике экрана (пиксели, начало — левый верхний угол).
+    void blit(const Texture& tex, float x, float y, float w, float h, float alpha, bool flipY);
 
     bool saveScreenshot(const std::string& path, int width, int height);
 
@@ -116,7 +132,11 @@ private:
     GLuint worldProg_ = 0;
     GLint uViewProj_ = -1, uModel_ = -1, uTex_ = -1, uTint_ = -1, uEmissive_ = -1, uLit_ = -1;
     GLint uLightCount_ = -1, uLPos_ = -1, uLCol_ = -1, uLRad_ = -1, uLMin_ = -1, uLMax_ = -1;
-    GLint uCamPos_ = -1, uAmbient_ = -1, uFog_ = -1;
+    GLint uCamPos_ = -1, uAmbient_ = -1, uFog_ = -1, uFogHeight_ = -1, uFogColor_ = -1;
+
+    GLuint postProg_ = 0;
+    GLint uPostTex_ = -1, uPostRect_ = -1, uPostFlip_ = -1, uPostMode_ = -1, uPostTime_ = -1,
+          uPostTexSize_ = -1, uPostNoise_ = -1, uPostGlitch_ = -1, uPostAlpha_ = -1;
 
     GLuint uiProg_ = 0;
     GLint uUiProj_ = -1, uUiTex_ = -1;

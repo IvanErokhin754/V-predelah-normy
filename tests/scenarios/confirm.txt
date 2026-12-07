@@ -1,4 +1,5 @@
 dev new
+dev norelease
 dev rating 30
 dev endday
 dev state
@@ -16,6 +17,7 @@ wait 200
 dev state
 # ---- watch ----
 dev new
+dev norelease
 dev rating 70
 dev endday
 dev state

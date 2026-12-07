@@ -1,0 +1,19 @@
+# Около 180 с игрового времени. Коридор, галерея, шлюз и открытый терминал.
+dev new
+dev skipfade
+wait 380
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev tp 12.5 -13.4 0 -25
+wait 3
+key E
+wait 65
+key ENTER
+wait 8944
+dev state

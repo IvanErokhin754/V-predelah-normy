@@ -44,6 +44,8 @@ uniform vec3 uLMax[16];
 uniform vec3 uCamPos;
 uniform vec3 uAmbient;
 uniform float uFog;
+uniform float uFogHeight;
+uniform vec3 uFogColor;
 out vec4 fragColor;
 
 // Упорядоченный дизеринг 4x4: в темноте градиенты распадаются на зерно,
@@ -74,9 +76,12 @@ void main() {
         light += uLCol[i] * (att * mask * (0.22 + 0.78 * ndl));
     }
     vec3 color = tex.rgb * uTint * (light * uLit + vec3(uEmissive));
-    float fog = exp(-uFog * distance(uCamPos, vPos));
-    color *= mix(1.0, fog, clamp(1.0 - uEmissive * 0.5, 0.0, 1.0));
-    float levels = 40.0;
+    // Туман гуще с высотой: свет дальних ламп тоже тонет в нём.
+    float h = max(abs(vPos.y - uCamPos.y) - 2.0, 0.0);
+    float fog = exp(-uFog * (1.0 + uFogHeight * h) * distance(uCamPos, vPos));
+    color = mix(uFogColor, color, fog);
+    // Ступени яркости и мелкий дизеринг: заметны в полутенях и тумане.
+    float levels = 32.0;
     color = floor(color * levels + bayer4(gl_FragCoord.xy)) / levels;
     fragColor = vec4(color, 1.0);
 }
@@ -144,6 +149,70 @@ void main() {
         float g = (hash(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) * 0.05;
         fragColor = vec4(0.0, 0.0, 0.0, clamp(v + g, 0.0, 1.0));
     }
+}
+)";
+
+const char* const kPostVert = R"(#version 330 core
+layout(location = 0) in vec2 aPos;
+uniform vec4 uRect; // x0, y0, x1, y1 в NDC
+uniform int uFlip;
+out vec2 vUV;
+void main() {
+    vec2 t = aPos * 0.5 + 0.5;
+    vUV = vec2(t.x, uFlip == 1 ? 1.0 - t.y : t.y);
+    gl_Position = vec4(mix(uRect.xy, uRect.zw, t), 0.0, 1.0);
+}
+)";
+
+const char* const kPostFrag = R"(#version 330 core
+in vec2 vUV;
+uniform sampler2D uTex;
+uniform int uMode;
+uniform float uTime;
+uniform vec2 uTexSize;
+uniform float uNoise;
+uniform float uGlitch;
+uniform float uAlpha;
+out vec4 fragColor;
+
+float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+float luma(vec3 c) { return dot(c, vec3(0.30, 0.59, 0.11)); }
+
+void main() {
+    if (uMode == 0) {
+        fragColor = vec4(texture(uTex, vUV).rgb, uAlpha);
+        return;
+    }
+    vec2 uv = vUV;
+    float frame = floor(uTime * 30.0);
+    // Срыв изображения: полосы строк уезжают вбок.
+    if (uGlitch > 0.0) {
+        float band = floor(uv.y * 28.0);
+        float r = hash(vec2(band, frame));
+        if (r < 0.45 * uGlitch) uv.x += (hash(vec2(band, frame + 3.1)) - 0.5) * 0.22 * uGlitch;
+        uv.y += (hash(vec2(frame, 7.0)) - 0.5) * 0.02 * uGlitch;
+    }
+    vec2 texel = 1.0 / uTexSize;
+    vec3 c = texture(uTex, uv).rgb;
+    // Расслоение цвета: только по ярким краям, едва заметно.
+    float off = texel.x * (1.0 + 4.0 * uGlitch);
+    vec3 right = texture(uTex, uv + vec2(off, 0.0)).rgb;
+    vec3 left = texture(uTex, uv - vec2(off, 0.0)).rgb;
+    float edge = abs(luma(right) - luma(left));
+    float k = clamp(edge * 3.0 * smoothstep(0.12, 0.5, max(luma(right), luma(left))), 0.0, 1.0) * 0.55;
+    k = clamp(k + uGlitch * 0.8, 0.0, 1.0);
+    c.r = mix(c.r, right.r, k);
+    c.b = mix(c.b, left.b, k);
+    // Слабый шум кадра.
+    c += (hash(floor(gl_FragCoord.xy / 2.0) + fract(uTime * 7.13) * 131.0) - 0.5) * uNoise;
+    // При срыве — строки белого шума.
+    if (uGlitch > 0.0) {
+        float line = hash(vec2(floor(uv.y * 160.0), frame));
+        if (line > 1.0 - 0.18 * uGlitch) c = mix(c, vec3(hash(gl_FragCoord.xy + uTime)), 0.55);
+    }
+    fragColor = vec4(c, 1.0);
 }
 )";
 
@@ -303,6 +372,8 @@ bool Renderer::init(std::string* error) {
     uCamPos_ = glGetUniformLocation(worldProg_, "uCamPos");
     uAmbient_ = glGetUniformLocation(worldProg_, "uAmbient");
     uFog_ = glGetUniformLocation(worldProg_, "uFog");
+    uFogHeight_ = glGetUniformLocation(worldProg_, "uFogHeight");
+    uFogColor_ = glGetUniformLocation(worldProg_, "uFogColor");
 
     uiProg_ = link(kUiVert, kUiFrag, error);
     if (!uiProg_) return false;
@@ -315,6 +386,18 @@ bool Renderer::init(std::string* error) {
     uFxTime_ = glGetUniformLocation(fxProg_, "uTime");
     uFxRes_ = glGetUniformLocation(fxProg_, "uRes");
     uFxParam_ = glGetUniformLocation(fxProg_, "uParam");
+
+    postProg_ = link(kPostVert, kPostFrag, error);
+    if (!postProg_) return false;
+    uPostTex_ = glGetUniformLocation(postProg_, "uTex");
+    uPostRect_ = glGetUniformLocation(postProg_, "uRect");
+    uPostFlip_ = glGetUniformLocation(postProg_, "uFlip");
+    uPostMode_ = glGetUniformLocation(postProg_, "uMode");
+    uPostTime_ = glGetUniformLocation(postProg_, "uTime");
+    uPostTexSize_ = glGetUniformLocation(postProg_, "uTexSize");
+    uPostNoise_ = glGetUniformLocation(postProg_, "uNoise");
+    uPostGlitch_ = glGetUniformLocation(postProg_, "uGlitch");
+    uPostAlpha_ = glGetUniformLocation(postProg_, "uAlpha");
 
     // Атлас шрифта: все глифы в сетке по 16 в ряд.
     const int count = font::glyphCount();
@@ -375,24 +458,36 @@ void Renderer::bindTarget(const RenderTarget& target) {
     targetFlip_ = true;
 }
 
-RenderTarget Renderer::makeTarget(int width, int height) {
+RenderTarget Renderer::makeTarget(int width, int height, bool depth, bool nearest) {
     RenderTarget t;
-    t.color.w = width;
-    t.color.h = height;
+    const GLint filter = nearest ? GL_NEAREST : GL_LINEAR;
     glGenTextures(1, &t.color.id);
     glBindTexture(GL_TEXTURE_2D, t.color.id);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    if (depth) glGenRenderbuffers(1, &t.depth);
     glGenFramebuffers(1, &t.fbo);
+    resizeTarget(t, width, height);
+    return t;
+}
+
+void Renderer::resizeTarget(RenderTarget& t, int width, int height) {
+    t.color.w = width;
+    t.color.h = height;
+    glBindTexture(GL_TEXTURE_2D, t.color.id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     glBindFramebuffer(GL_FRAMEBUFFER, t.fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, t.color.id, 0);
+    if (t.depth != 0) {
+        glBindRenderbuffer(GL_RENDERBUFFER, t.depth);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, t.depth);
+    }
     if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
-        std::fprintf(stderr, "предупреждение: буфер кадра монитора не собран\n");
+        std::fprintf(stderr, "предупреждение: буфер кадра не собран (%dx%d)\n", width, height);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    return t;
 }
 
 void Renderer::clear(float r, float g, float b) {
@@ -403,7 +498,7 @@ void Renderer::clear(float r, float g, float b) {
 
 void Renderer::beginWorld(const Mat4& viewProj, const Vec3& camPos,
                           const std::vector<Light>& lights, const Vec3& ambient,
-                          float fogDensity) {
+                          const Fog& fog) {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
     glDepthMask(GL_TRUE);
@@ -413,7 +508,9 @@ void Renderer::beginWorld(const Mat4& viewProj, const Vec3& camPos,
     glUniformMatrix4fv(uViewProj_, 1, GL_FALSE, viewProj.m);
     glUniform3f(uCamPos_, camPos.x, camPos.y, camPos.z);
     glUniform3f(uAmbient_, ambient.x, ambient.y, ambient.z);
-    glUniform1f(uFog_, fogDensity);
+    glUniform1f(uFog_, fog.density);
+    glUniform1f(uFogHeight_, fog.heightGain);
+    glUniform3f(uFogColor_, fog.color.x, fog.color.y, fog.color.z);
     glUniform1i(uTex_, 0);
     glActiveTexture(GL_TEXTURE0);
 
@@ -574,6 +671,43 @@ void Renderer::vignette(float time, float strength) {
     glUniform1f(uFxTime_, time);
     glUniform2f(uFxRes_, static_cast<float>(targetW_), static_cast<float>(targetH_));
     glUniform1f(uFxParam_, strength);
+    glBindVertexArray(fxVao_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
+void Renderer::present(const Texture& scene, float time, float noise, float glitch) {
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
+    glUseProgram(postProg_);
+    glUniform1i(uPostTex_, 0);
+    glUniform4f(uPostRect_, -1, -1, 1, 1);
+    glUniform1i(uPostFlip_, 0);
+    glUniform1i(uPostMode_, 1);
+    glUniform1f(uPostTime_, time);
+    glUniform2f(uPostTexSize_, static_cast<float>(scene.w), static_cast<float>(scene.h));
+    glUniform1f(uPostNoise_, noise);
+    glUniform1f(uPostGlitch_, glitch);
+    glUniform1f(uPostAlpha_, 1.0f);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, scene.id);
+    glBindVertexArray(fxVao_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+}
+
+void Renderer::blit(const Texture& tex, float x, float y, float w, float h, float alpha, bool flipY) {
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(postProg_);
+    glUniform1i(uPostTex_, 0);
+    const float W = static_cast<float>(targetW_), H = static_cast<float>(targetH_);
+    // Пиксели (сверху вниз) → NDC (снизу вверх).
+    glUniform4f(uPostRect_, x / W * 2 - 1, 1 - (y + h) / H * 2, (x + w) / W * 2 - 1, 1 - y / H * 2);
+    glUniform1i(uPostFlip_, flipY ? 1 : 0);
+    glUniform1i(uPostMode_, 0);
+    glUniform1f(uPostAlpha_, alpha);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, tex.id);
     glBindVertexArray(fxVao_);
     glDrawArrays(GL_TRIANGLES, 0, 6);
 }

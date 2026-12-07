@@ -1,5 +1,6 @@
 // «В пределах нормы» — точка входа: окно, цикл кадра, разбор параметров запуска.
 #include <cstdio>
+#include <filesystem>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -21,19 +22,27 @@ struct Args {
     int width = 1280;
     int height = 720;
     unsigned long long seed = 0;
+    bool noRelease = false;
+    int startDay = 0;
     std::string script;
     std::string dataDir;
+    std::string saveDir;
+    bool benchmark = false;
 };
 
 void printHelp() {
     std::printf(
-        "В пределах нормы — прототип 0.1\n\n"
+        "В пределах нормы — версия 1.0\n\n"
         "  --dev            режим разработчика: отладочные клавиши и табло (Tab)\n"
         "  --fullscreen     запуск на весь экран\n"
         "  --windowed       запуск в окне, даже если в настройках включён полный экран\n"
         "  --size ШxВ       размер окна, например --size 1600x900\n"
         "  --seed N         зерно случайных чисел для новой игры\n"
+        "  --day N          (с --dev) начать новую игру с дня N\n"
+        "  --norelease      (с --dev) отключить случайное освобождение\n"
         "  --data ПУТЬ      папка с balance.ini\n"
+        "  --save-dir ПУТЬ папка сохранения и настроек\n"
+        "  --benchmark    измерить скорость отрисовки сценария (нужен --script)\n"
         "  --nosave         не читать и не писать сохранение и настройки\n"
         "  --script ФАЙЛ    сценарий автотеста (нужен --dev)\n");
 }
@@ -58,6 +67,7 @@ int scancodeByName(const std::string& n) {
         {"8", SDL_SCANCODE_8},           {"9", SDL_SCANCODE_9},
         {"0", SDL_SCANCODE_0},           {"ENTER", SDL_SCANCODE_RETURN},
         {"ESC", SDL_SCANCODE_ESCAPE},    {"TAB", SDL_SCANCODE_TAB},
+        {"F", SDL_SCANCODE_F}, {"4", SDL_SCANCODE_4}, {"BACKSPACE", SDL_SCANCODE_BACKSPACE},
         {"SPACE", SDL_SCANCODE_SPACE},   {"MINUS", SDL_SCANCODE_MINUS},
         {"LBRACKET", SDL_SCANCODE_LEFTBRACKET}, {"RBRACKET", SDL_SCANCODE_RIGHTBRACKET},
         {"UP", SDL_SCANCODE_UP},         {"DOWN", SDL_SCANCODE_DOWN},
@@ -172,8 +182,12 @@ int main(int argc, char** argv) {
                 return 2;
             }
         } else if (a == "--seed") args.seed = std::strtoull(value("--seed"), nullptr, 10);
+        else if (a == "--save-dir") args.saveDir = value("--save-dir");
+        else if (a == "--benchmark") args.benchmark = true;
         else if (a == "--script") args.script = value("--script");
         else if (a == "--data") args.dataDir = value("--data");
+        else if (a == "--norelease") args.noRelease = true;
+        else if (a == "--day") args.startDay = std::atoi(value("--day"));
         else if (a == "--help" || a == "-h") {
             printHelp();
             return 0;
@@ -182,6 +196,11 @@ int main(int argc, char** argv) {
             printHelp();
             return 2;
         }
+    }
+
+    if (args.benchmark && args.script.empty()) {
+        std::fprintf(stderr, "--benchmark работает только вместе с --script\n");
+        return 2;
     }
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
@@ -236,6 +255,9 @@ int main(int argc, char** argv) {
     options.dev = args.dev;
     options.noSave = args.noSave;
     options.seed = args.seed;
+    options.noRelease = args.dev && args.noRelease;
+    options.startDay = args.dev ? args.startDay : 0;
+    options.logLines = args.dev && !args.script.empty();
     if (!args.dataDir.empty()) {
         options.dataDir = args.dataDir;
         if (options.dataDir.back() != '/' && options.dataDir.back() != '\\') options.dataDir += '/';
@@ -247,9 +269,19 @@ int main(int argc, char** argv) {
             SDL_free(base);
         }
     }
-    if (char* pref = SDL_GetPrefPath("norma", "v-predelah-normy")) {
-        options.saveDir = pref;
-        SDL_free(pref);
+    if (!args.noSave) {
+        if (!args.saveDir.empty()) {
+            std::error_code error;
+            std::filesystem::create_directories(args.saveDir, error);
+            if (error) {
+                std::fprintf(stderr, "не удалось открыть папку сохранения: %s\n", error.message().c_str());
+                return 1;
+            }
+            options.saveDir = args.saveDir + '/';
+        } else if (char* pref = SDL_GetPrefPath("norma", "v-predelah-normy")) {
+            options.saveDir = pref;
+            SDL_free(pref);
+        }
     }
 
     game::Game game;
@@ -268,14 +300,18 @@ int main(int argc, char** argv) {
     bool lastSetting = game.settings().fullscreen;
     applyFullscreen(!args.forceWindowed && (args.fullscreen || lastSetting));
 
-    SDL_SetRelativeMouseMode(SDL_TRUE);
+    if (!scripted) SDL_SetRelativeMouseMode(SDL_TRUE);
 
     const double frequency = static_cast<double>(SDL_GetPerformanceFrequency());
     Uint64 last = SDL_GetPerformanceCounter();
+    const Uint64 benchmarkStart = SDL_GetPerformanceCounter();
+    unsigned int rendered = 0;
+    if (args.benchmark) std::printf("BENCH renderer=%s\n", glGetString(GL_RENDERER));
     bool running = true;
     while (running && !game.wantsQuit()) {
         SDL_Event ev;
         while (SDL_PollEvent(&ev)) {
+            if (scripted && ev.type != SDL_QUIT) continue;
             switch (ev.type) {
                 case SDL_QUIT: running = false; break;
                 case SDL_KEYDOWN:
@@ -325,9 +361,16 @@ int main(int argc, char** argv) {
                 std::fprintf(stderr, "не удалось сохранить снимок %s\n", script.pendingShot.c_str());
             script.pendingShot.clear();
         }
+        if (args.benchmark) glFinish();
         SDL_GL_SwapWindow(window);
+        ++rendered;
     }
 
+    if (args.benchmark) {
+        const double seconds = static_cast<double>(SDL_GetPerformanceCounter() - benchmarkStart) / frequency;
+        std::printf("BENCH frames=%u wall=%.3f simulation=%.3f fps=%.2f\n",
+                    rendered, seconds, rendered / 60.0, rendered / seconds);
+    }
     game.shutdown();
     SDL_GL_DeleteContext(context);
     SDL_DestroyWindow(window);

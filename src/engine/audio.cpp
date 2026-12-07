@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <iterator>
 
 namespace audio {
 
@@ -25,18 +29,6 @@ std::vector<float> silence(float seconds) {
 }
 
 float timeOf(size_t i) { return static_cast<float>(i) / kRate; }
-
-// Резонансный фильтр (полосовой): выделяет полосу вокруг freq.
-struct Resonator {
-    float low = 0, band = 0;
-    float process(float in, float freq, float q) {
-        const float f = 2.0f * std::sin(3.14159265f * freq / kRate);
-        low += f * band;
-        const float high = in - low - q * band;
-        band += f * high;
-        return band;
-    }
-};
 
 // Делает шумовой буфер бесшовным: хвост плавно перетекает в начало.
 void makeSeamless(std::vector<float>& b, size_t fade) {
@@ -104,111 +96,20 @@ std::vector<float> genMonitorHum() {
     return b;
 }
 
-std::vector<float> genDrone() {
-    const float seconds = 8.0f;
-    const size_t fade = kRate / 2;
-    std::vector<float> b(static_cast<size_t>(seconds * kRate) + fade);
-    Noise n(2);
-    float lp = 0;
-    for (size_t i = 0; i < b.size(); ++i) {
-        const float t = timeOf(i);
-        const float am = 0.6f + 0.4f * std::sin(kTau * 0.125f * t);
-        float v = 0.22f * am * std::sin(kTau * 41.0f * t) + 0.12f * std::sin(kTau * 61.5f * t) +
-                  0.05f * std::sin(kTau * 82.25f * t + 1.3f * std::sin(kTau * 0.25f * t));
-        lp += 0.004f * (n.next() - lp);
-        v += 2.2f * lp;
-        b[i] = v;
-    }
-    makeSeamless(b, fade);
-    return b;
-}
-
 std::vector<float> genWind() {
     const size_t fade = kRate / 2;
     std::vector<float> b(static_cast<size_t>(6.0f * kRate) + fade);
     Noise n(3);
-    Resonator r;
+    float slow = 0.0f, air = 0.0f;
     for (size_t i = 0; i < b.size(); ++i) {
         const float t = timeOf(i);
-        const float freq = 420 + 200 * std::sin(kTau * 0.17f * t) + 90 * std::sin(kTau * 0.41f * t);
-        b[i] = 0.5f * r.process(n.next(), freq, 0.9f) * (0.6f + 0.4f * std::sin(kTau * 0.11f * t));
+        air += 0.07f * (n.next() - air);
+        slow += 0.012f * (air - slow);
+        const float gust = 0.65f + 0.22f * std::sin(kTau * 0.11f * t) +
+                           0.13f * std::sin(kTau * 0.27f * t);
+        b[i] = 0.38f * (air - slow * 0.90f) * gust;
     }
     makeSeamless(b, fade);
-    return b;
-}
-
-std::vector<float> genLockClick() {
-    auto b = silence(0.32f);
-    addClick(b, 0.0f, 0.003f, 0.6f, 11);
-    addRing(b, 0.0f, 1900, 0.02f, 0.2f);
-    addClick(b, 0.09f, 0.005f, 0.9f, 12);
-    addRing(b, 0.09f, 2600, 0.03f, 0.25f);
-    addThump(b, 0.09f, 140, 0.05f, 0.7f);
-    return b;
-}
-
-std::vector<float> genDoorSlide() {
-    auto b = silence(1.2f);
-    Noise n(21);
-    float lp = 0;
-    for (size_t i = 0; i < b.size(); ++i) {
-        const float t = timeOf(i);
-        const float env = smooth01(t / 0.1f) * (1.0f - smooth01((t - 0.85f) / 0.15f));
-        lp += 0.05f * (n.next() - lp);
-        const float grind = std::tanh(3.0f * std::sin(kTau * 68 * t)) * 0.12f;
-        b[i] = env * (1.6f * lp + grind * (0.6f + 0.4f * std::sin(kTau * 9 * t)));
-    }
-    addThump(b, 0.93f, 110, 0.07f, 0.9f);
-    addClick(b, 0.93f, 0.006f, 0.6f, 22);
-    return b;
-}
-
-std::vector<float> genHeavyDoor() {
-    auto b = silence(2.6f);
-    Noise n(31);
-    Resonator screech;
-    float phase = 0;
-    for (size_t i = 0; i < b.size(); ++i) {
-        const float t = timeOf(i);
-        const float env = smooth01(t / 0.25f) * (1.0f - smooth01((t - 1.7f) / 0.3f));
-        const float freq = 92 - 26 * (t / 2.0f) + 5 * std::sin(kTau * 2.3f * t);
-        phase += kTau * freq / kRate;
-        const float groan = std::tanh(2.5f * std::sin(phase)) * 0.35f;
-        const float sweep = 1300 - 500 * (t / 2.0f) + 160 * std::sin(kTau * 5.1f * t);
-        const float metal = screech.process(n.next(), sweep, 0.12f) * 0.10f;
-        b[i] = env * (groan + metal);
-    }
-    addThump(b, 1.95f, 48, 0.28f, 1.3f);
-    addClick(b, 1.95f, 0.012f, 0.8f, 32);
-    addRing(b, 1.95f, 310, 0.25f, 0.18f);
-    return b;
-}
-
-std::vector<float> genStepRobot(bool heavy) {
-    auto b = silence(heavy ? 0.5f : 0.3f);
-    addThump(b, 0.0f, heavy ? 52 : 82, heavy ? 0.11f : 0.06f, heavy ? 1.1f : 0.8f);
-    addClick(b, 0.0f, 0.004f, heavy ? 0.5f : 0.35f, heavy ? 41 : 42);
-    // Короткий визг сервопривода.
-    const size_t n = static_cast<size_t>((heavy ? 0.22f : 0.14f) * kRate);
-    float phase = 0;
-    for (size_t i = 0; i < n && i < b.size(); ++i) {
-        const float t = static_cast<float>(i) / n;
-        phase += kTau * (heavy ? 380 + 160 * t : 620 + 300 * t) / kRate;
-        b[i] += 0.07f * std::sin(kTau * 0.5f * t) * std::sin(phase);
-    }
-    if (heavy) addRing(b, 0.02f, 740, 0.09f, 0.12f);
-    return b;
-}
-
-std::vector<float> genStepPlayer() {
-    auto b = silence(0.14f);
-    Noise n(51);
-    float lp = 0;
-    for (size_t i = 0; i < b.size(); ++i) {
-        lp += 0.12f * (n.next() - lp);
-        b[i] = lp * std::exp(-timeOf(i) / 0.03f) * 1.4f;
-    }
-    addThump(b, 0.0f, 95, 0.03f, 0.35f);
     return b;
 }
 
@@ -222,87 +123,100 @@ std::vector<float> genKnock() {
     return b;
 }
 
-// Импульсы «голосовых связок», пропущенные через два резонатора-форманты.
-std::vector<float> genVoice(bool robotic) {
-    const float seconds = robotic ? 0.9f : 1.9f;
+std::vector<float> genBlip(float frequency, float seconds, float amplitude) {
     auto b = silence(seconds);
-    // Пары формант: примерно гласные а, и, о, э, у.
-    const float f1[] = {730, 300, 520, 560, 320};
-    const float f2[] = {1150, 2250, 900, 1800, 800};
-    const int syllables = robotic ? 5 : 7;
-    const float syllableLen = seconds / syllables;
-    Resonator r1, r2;
-    Noise n(robotic ? 71 : 72);
-    float phase = 0;
-    uint32_t pick = robotic ? 5u : 9u;
     for (size_t i = 0; i < b.size(); ++i) {
         const float t = timeOf(i);
-        const int syl = std::min(static_cast<int>(t / syllableLen), syllables - 1);
-        const float local = (t - syl * syllableLen) / syllableLen;
-        const uint32_t h = (pick + static_cast<uint32_t>(syl) * 2654435761u) >> 8;
-        const int vowel = static_cast<int>(h % 5);
-        float pitch = robotic ? 96.0f : 118.0f + 22.0f * std::sin(syl * 1.7f) - 14.0f * local;
-        phase += pitch / kRate;
-        if (phase >= 1.0f) phase -= 1.0f;
-        float src = (1.0f - 2.0f * phase);                      // пила
-        if (robotic) src = phase < 0.5f ? 0.8f : -0.8f;         // у машины — меандр
-        src += 0.08f * n.next();
-        const float env = std::sin(3.14159265f * clamp01(local * 1.15f)) * (robotic ? 0.9f : 1.0f);
-        const float v = r1.process(src, f1[vowel], 0.18f) * 0.5f + r2.process(src, f2[vowel], 0.14f) * 0.3f;
-        b[i] = v * env * 0.5f;
-    }
-    if (robotic) {
-        // Огрубление: «дешёвый динамик».
-        for (size_t i = 0; i < b.size(); ++i) b[i] = std::floor(b[i] * 12.0f) / 12.0f;
-    }
-    return b;
-}
-
-std::vector<float> genPaChime() {
-    auto b = silence(0.6f);
-    for (size_t i = 0; i < b.size(); ++i) {
-        const float t = timeOf(i);
-        const float f = t < 0.22f ? 880.0f : 660.0f;
-        const float local = t < 0.22f ? t : t - 0.22f;
-        b[i] = 0.35f * std::exp(-local / 0.16f) * std::tanh(2.0f * std::sin(kTau * f * t));
+        const float env = smooth01(t / 0.012f) * std::exp(-t / (seconds * 0.24f)) *
+                          smooth01((seconds - t) / 0.024f);
+        b[i] = amplitude * env * std::sin(kTau * frequency * t);
     }
     return b;
 }
 
 std::vector<float> genStatic() {
-    auto b = silence(0.7f);
+    auto b = silence(0.55f);
     Noise n(81);
+    float low = 0.0f;
     for (size_t i = 0; i < b.size(); ++i) {
         const float t = timeOf(i);
-        const float gate = (std::sin(kTau * 37 * t) > -0.3f) ? 1.0f : 0.2f;
-        b[i] = 0.5f * n.next() * gate * (t < 0.62f ? 1.0f : 0.0f); // обрыв без затухания
+        low += 0.13f * (n.next() - low);
+        b[i] = low * 0.45f * smooth01(t / 0.03f) * std::exp(-t / 0.14f);
     }
     return b;
 }
 
-std::vector<float> genBlip(float f0, float f1, float seconds, float amp) {
-    auto b = silence(seconds);
+// Петля без щелчка на стыке: хвост плавно перетекает в начало.
+void makeLoopable(std::vector<float>& b, float fadeSeconds) {
+    const size_t fade = static_cast<size_t>(fadeSeconds * kRate);
+    if (b.size() < fade * 2) return;
+    const size_t n = b.size() - fade;
+    for (size_t i = 0; i < fade; ++i) {
+        const float k = static_cast<float>(i) / static_cast<float>(fade);
+        b[i] = b[i] * k + b[n + i] * (1.0f - k);
+    }
+    b.resize(n);
+}
+
+// Вентиляция: низкий шум и гудение мотора.
+std::vector<float> genVent() {
+    auto b = silence(6.0f);
+    Noise n(151);
+    float lp1 = 0, lp2 = 0;
     for (size_t i = 0; i < b.size(); ++i) {
         const float t = timeOf(i);
-        const float f = t < seconds * 0.5f ? f0 : f1;
-        const float env = std::min(1.0f, std::min(t, seconds - t) * 400.0f);
-        b[i] = amp * env * std::tanh(1.5f * std::sin(kTau * f * t));
+        lp1 += 0.02f * (n.next() - lp1);
+        lp2 += 0.08f * (lp1 - lp2);
+        const float flutter = 1.0f + 0.25f * std::sin(kTau * 0.4f * t) * std::sin(kTau * 3.1f * t);
+        b[i] = lp2 * 2.6f * flutter + 0.05f * std::sin(kTau * 47.0f * t) + 0.025f * std::sin(kTau * 94.0f * t);
+    }
+    makeLoopable(b, 0.5f);
+    return b;
+}
+
+// Аварийные лампы: гудящий дроссель с редким треском.
+std::vector<float> genBuzz() {
+    auto b = silence(3.0f);
+    Noise n(171);
+    for (size_t i = 0; i < b.size(); ++i) {
+        const float t = timeOf(i);
+        float v = 0.10f * std::tanh(4.0f * std::sin(kTau * 100.0f * t)) + 0.03f * std::sin(kTau * 300.0f * t);
+        if (std::fmod(t, 1.37f) < 0.03f) v += 0.2f * n.next(); // треск
+        b[i] = v;
+    }
+    makeLoopable(b, 0.2f);
+    return b;
+}
+
+// Отключение питания: гул затихает вслед за приводом.
+std::vector<float> genPowerDown() {
+    auto b = silence(1.25f);
+    Noise noise(142);
+    float low = 0.0f;
+    float phase = 0.0f;
+    for (size_t i = 0; i < b.size(); ++i) {
+        const float t = timeOf(i);
+        low += 0.025f * (noise.next() - low);
+        phase += kTau * (42.0f + 38.0f * std::exp(-t * 4.0f)) / kRate;
+        const float env = smooth01(t / 0.02f) * std::exp(-t * 4.2f);
+        b[i] = env * (0.12f * std::sin(phase) + 0.37f * low);
     }
     return b;
 }
 
-std::vector<float> genKeyTick() {
-    auto b = silence(0.025f);
-    addClick(b, 0.0f, 0.002f, 0.5f, 91);
-    addRing(b, 0.0f, 3200, 0.004f, 0.2f);
-    return b;
-}
-
-std::vector<float> genButton() {
-    auto b = silence(0.2f);
-    addClick(b, 0.0f, 0.004f, 0.7f, 101);
-    addThump(b, 0.0f, 180, 0.03f, 0.6f);
-    addClick(b, 0.07f, 0.003f, 0.4f, 102);
+// Монитор пульса: три коротких сигнала, затем ровный тон.
+std::vector<float> genFlatline() {
+    auto b = silence(3.0f);
+    for (size_t i = 0; i < b.size(); ++i) {
+        const float t = timeOf(i);
+        float amp = 0;
+        for (float beat : {0.0f, 0.62f, 1.18f}) {
+            const float u = t - beat;
+            if (u >= 0 && u < 0.11f) amp = smooth01(u / 0.012f) * smooth01((0.11f - u) / 0.045f);
+        }
+        if (t > 1.7f) amp = smooth01((t - 1.7f) / 0.08f) * smooth01((3.0f - t) / 0.22f) * 0.63f;
+        b[i] = 0.17f * amp * std::sin(kTau * 740.0f * t);
+    }
     return b;
 }
 
@@ -311,24 +225,17 @@ std::vector<float> genButton() {
 bool Audio::init() {
     buffers_[LampHum] = genLampHum();
     buffers_[MonitorHum] = genMonitorHum();
-    buffers_[Drone] = genDrone();
     buffers_[Wind] = genWind();
-    buffers_[LockClick] = genLockClick();
-    buffers_[DoorSlide] = genDoorSlide();
-    buffers_[HeavyDoor] = genHeavyDoor();
-    buffers_[StepRobot] = genStepRobot(false);
-    buffers_[StepRobotHeavy] = genStepRobot(true);
-    buffers_[StepPlayer] = genStepPlayer();
     buffers_[Knock] = genKnock();
-    buffers_[Voice] = genVoice(false);
-    buffers_[PaChime] = genPaChime();
-    buffers_[PaVoice] = genVoice(true);
+    buffers_[PaChime] = genBlip(410, 0.26f, 0.29f);
     buffers_[Static] = genStatic();
-    buffers_[KeyTick] = genKeyTick();
-    buffers_[UiSelect] = genBlip(1100, 1100, 0.04f, 0.25f);
-    buffers_[UiConfirm] = genBlip(660, 990, 0.14f, 0.3f);
-    buffers_[Button] = genButton();
-    buffers_[ReaderBeep] = genBlip(1800, 2400, 0.22f, 0.3f);
+    buffers_[ReaderBeep] = genBlip(970, 0.50f, 0.23f);
+    buffers_[Alarm] = genBlip(288, 0.37f, 0.32f);
+    buffers_[Vent] = genVent();
+    buffers_[Buzz] = genBuzz();
+    buffers_[PowerDown] = genPowerDown();
+    buffers_[Flatline] = genFlatline();
+    buffers_[RadioCarrier] = buffers_[Static];
 
     SDL_AudioSpec want{};
     want.freq = kRate;
@@ -371,33 +278,34 @@ void Audio::spatial(const Vec3& pos, float gain, float* left, float* right) cons
     *right = att * (1.0f - 0.6f * std::max(-pan, 0.0f));
 }
 
-void Audio::play(Sound s, float gain) {
+void Audio::oneShot(Sound s, float left, float right, float lowpass) {
     if (device_ == 0) return;
     SDL_LockAudioDevice(device_);
-    for (Channel& v : voices_) {
-        if (v.buf != nullptr) continue;
-        v.buf = &buffers_[s];
-        v.pos = 0;
-        v.left = v.right = gain;
-        break;
+    const std::vector<float>* clip = &buffers_[s];
+    if (s >= StepRobot && s <= StepPlayer) {
+        const int kind = s - StepRobot;
+        const auto& takes = footstepTakes_[kind];
+        if (!takes.empty()) clip = &takes[nextFootstep_[kind]++ % takes.size()];
+    }
+    if (!clip->empty()) {
+        for (Channel& v : voices_) {
+            if (v.buf != nullptr) continue;
+            v = Channel{clip, 0, left, right, lowpass, 0.0f};
+            break;
+        }
     }
     SDL_UnlockAudioDevice(device_);
 }
 
-void Audio::playAt(Sound s, const Vec3& pos, float gain) {
-    if (device_ == 0) return;
+void Audio::play(Sound s, float gain) {
+    oneShot(s, gain, gain, 1.0f);
+}
+
+void Audio::playAt(Sound s, const Vec3& pos, float gain, float muffle) {
     float l = 0, r = 0;
-    spatial(pos, gain, &l, &r);
-    SDL_LockAudioDevice(device_);
-    for (Channel& v : voices_) {
-        if (v.buf != nullptr) continue;
-        v.buf = &buffers_[s];
-        v.pos = 0;
-        v.left = l;
-        v.right = r;
-        break;
-    }
-    SDL_UnlockAudioDevice(device_);
+    muffle = std::clamp(muffle, 0.0f, 1.0f);
+    spatial(pos, gain * (1.0f - 0.65f * muffle), &l, &r);
+    oneShot(s, l, r, 1.0f - 0.93f * muffle);
 }
 
 void Audio::loop(Sound s, float gain) {
@@ -407,21 +315,269 @@ void Audio::loop(Sound s, float gain) {
     SDL_UnlockAudioDevice(device_);
 }
 
-void Audio::loopAt(Sound s, const Vec3& pos, float gain) {
+void Audio::loopAt(Sound s, const Vec3& pos, float gain, float muffle) {
     if (device_ == 0 || s >= kLoopCount) return;
     float l = 0, r = 0;
-    spatial(pos, gain, &l, &r);
+    muffle = std::clamp(muffle, 0.0f, 1.0f);
+    spatial(pos, gain * (1.0f - 0.65f * muffle), &l, &r);
     SDL_LockAudioDevice(device_);
     loops_[s].targetLeft = l;
     loops_[s].targetRight = r;
+    loops_[s].targetLowpass = 1.0f - 0.93f * muffle;
     SDL_UnlockAudioDevice(device_);
+}
+
+void Audio::setMusic(float gain, int slot) {
+    if (device_ == 0 || slot < 0 || slot >= kMusicSlots) return;
+    SDL_LockAudioDevice(device_);
+    musicTarget_[slot] = std::max(0.0f, gain);
+    SDL_UnlockAudioDevice(device_);
+}
+
+namespace {
+
+uint32_t le32(const uint8_t* p) { return p[0] | (p[1] << 8) | (p[2] << 16) | (static_cast<uint32_t>(p[3]) << 24); }
+uint16_t le16(const uint8_t* p) { return static_cast<uint16_t>(p[0] | (p[1] << 8)); }
+
+bool fail(std::string* error, const std::string& what) {
+    if (error) *error = what;
+    return false;
+}
+
+bool decodeWav(const std::string& path, std::vector<int16_t>& out, std::string* error) {
+    std::ifstream f(path, std::ios::binary);
+    if (!f) return fail(error, "нет файла " + path);
+    const std::vector<uint8_t> data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    if (data.size() < 12 || std::memcmp(data.data(), "RIFF", 4) != 0 || std::memcmp(data.data() + 8, "WAVE", 4) != 0)
+        return fail(error, "не WAV-файл: " + path);
+
+    int format = 0, channels = 0, bits = 0;
+    uint32_t rate = 0;
+    const uint8_t* samples = nullptr;
+    size_t sampleBytes = 0;
+    size_t at = 12;
+    while (at + 8 <= data.size()) {
+        const uint8_t* chunk = data.data() + at;
+        const uint32_t size = le32(chunk + 4);
+        const size_t body = at + 8;
+        if (size > data.size() - body) return fail(error, "повреждённый блок WAV: " + path);
+        const size_t avail = size;
+        if (std::memcmp(chunk, "fmt ", 4) == 0 && avail >= 16) {
+            format = le16(chunk + 8);
+            channels = le16(chunk + 10);
+            rate = le32(chunk + 12);
+            bits = le16(chunk + 22);
+            if (format == 0xFFFE && avail >= 26) format = le16(chunk + 8 + 24); // WAVE_FORMAT_EXTENSIBLE
+        } else if (std::memcmp(chunk, "data", 4) == 0) {
+            samples = data.data() + body;
+            sampleBytes = avail;
+        }
+        at = body + size + (size & 1);
+    }
+    const bool pcm = format == 1 && (bits == 8 || bits == 16 || bits == 24 || bits == 32);
+    const bool flt = format == 3 && bits == 32;
+    if (!samples || channels < 1 || rate < 8000 || (!pcm && !flt))
+        return fail(error, "формат WAV не поддерживается (нужен PCM 8/16/24/32 бит или float): " + path);
+
+    const int bytes = bits / 8;
+    const size_t frames = sampleBytes / (static_cast<size_t>(bytes) * channels);
+    if (frames < 2) return fail(error, "в WAV нет звука: " + path);
+    auto read = [&](size_t frame, int ch) -> float {
+        const uint8_t* p = samples + (frame * channels + std::min(ch, channels - 1)) * bytes;
+        if (flt) {
+            float v;
+            std::memcpy(&v, p, 4);
+            return std::isfinite(v) ? v : 0.0f;
+        }
+        switch (bits) {
+            case 8: return (p[0] - 128) / 128.0f;
+            case 16: return static_cast<int16_t>(le16(p)) / 32768.0f;
+            case 24: {
+                const uint32_t v = (static_cast<uint32_t>(p[0]) << 8) |
+                                   (static_cast<uint32_t>(p[1]) << 16) |
+                                   (static_cast<uint32_t>(p[2]) << 24);
+                return static_cast<float>(static_cast<int32_t>(v)) / 2147483648.0f;
+            }
+            default: return static_cast<float>(static_cast<int32_t>(le32(p))) / 2147483648.0f;
+        }
+    };
+
+    // Пересчёт в 44100 Гц линейной интерполяцией.
+    const double step = static_cast<double>(rate) / kRate;
+    const size_t outFrames = static_cast<size_t>((frames - 1) / step);
+    out.resize(outFrames * 2);
+    for (size_t i = 0; i < outFrames; ++i) {
+        const double src = i * step;
+        const size_t i0 = static_cast<size_t>(src);
+        const float k = static_cast<float>(src - i0);
+        for (int ch = 0; ch < 2; ++ch) {
+            const float v = read(i0, ch) * (1 - k) + read(i0 + 1, ch) * k;
+            out[i * 2 + ch] = static_cast<int16_t>(std::clamp(v, -1.0f, 1.0f) * 32767.0f);
+        }
+    }
+    return true;
+}
+
+std::vector<float> readClip(const std::string& path) {
+    std::vector<int16_t> stereo;
+    if (!decodeWav(path, stereo, nullptr)) return {};
+    std::vector<float> mono(stereo.size() / 2);
+    for (size_t i = 0; i < mono.size(); ++i)
+        mono[i] = (stereo[i * 2] + stereo[i * 2 + 1]) / 65536.0f;
+    return mono;
+}
+
+} // namespace
+
+bool Audio::loadMusic(const std::string& path, std::string* error, int slot) {
+    if (slot < 0 || slot >= kMusicSlots) return fail(error, "нет такого слота музыки");
+    std::vector<int16_t> out;
+    if (!decodeWav(path, out, error)) return false;
+    if (device_ != 0) SDL_LockAudioDevice(device_);
+    music_[slot].swap(out);
+    musicPos_[slot] = 0;
+    if (device_ != 0) SDL_UnlockAudioDevice(device_);
+    return true;
+}
+
+void Audio::loadEffects(const std::string& dir) {
+    static constexpr struct { Sound sound; const char* name; } files[] = {
+        {LockClick, "lock"}, {DoorSlide, "door_open"}, {DoorClose, "door_close"},
+        {HeavyDoor, "heavy_open"}, {HeavyDoorClose, "heavy_close"}, {Knock, "knock"},
+        {Exhale, "exhale"}, {Servo, "servo"}, {Thump, "impact"}, {Drill, "motor"},
+        {Screech, "break"}, {KeyTick, "key"}, {Button, "button"},
+        {UiSelect, "select"}, {UiConfirm, "confirm"}, {Lever, "lever"},
+    };
+    // Вызывается при старте, пока игра ещё не передаёт эффекты в микшер.
+    for (const auto& file : files) {
+        auto clip = readClip(dir + "/" + file.name + ".wav");
+        if (!clip.empty()) buffers_[file.sound] = std::move(clip);
+        else std::fprintf(stderr, "Звук: отсутствует или повреждён %s.wav\n", file.name);
+    }
+    static constexpr const char* steps[] = {"guard", "guard_heavy", "player"};
+    for (int kind = 0; kind < kFootstepKinds; ++kind) {
+        for (int take = 1; take <= 5; ++take) {
+            auto clip = readClip(dir + "/" + steps[kind] + "_" + std::to_string(take) + ".wav");
+            if (!clip.empty()) footstepTakes_[kind].push_back(std::move(clip));
+        }
+        if (footstepTakes_[kind].empty()) std::fprintf(stderr, "Звук: нет шагов %s\n", steps[kind]);
+    }
+}
+
+void Audio::loadVoices(const std::string& dir) {
+    std::ifstream index(dir + "/lines.tsv");
+    std::string line;
+    while (std::getline(index, line)) {
+        const size_t tab = line.find('\t');
+        if (tab == std::string::npos) continue;
+        const std::string key = line.substr(0, tab);
+        const std::string base = dir + "/" + line.substr(tab + 1);
+        const int count = 1 + std::count(key.begin(), key.end(), '#');
+        std::vector<std::vector<float>> parts;
+        for (int i = 0; i < count; ++i) parts.push_back(readClip(base + "_" + std::to_string(i) + ".wav"));
+        if (!parts.front().empty()) dialogue_.emplace(key, std::move(parts));
+    }
+    for (int i = 0; i < 10; ++i) digits_[i] = readClip(dir + "/digit_" + std::to_string(i) + ".wav");
+    auto carrier = readClip(dir + "/carrier.wav");
+    auto whisper = readClip(dir + "/sector_whisper.wav");
+    if (device_ != 0) SDL_LockAudioDevice(device_);
+    if (!carrier.empty()) buffers_[RadioCarrier] = std::move(carrier);
+    if (!whisper.empty()) buffers_[SectorSpeech] = std::move(whisper);
+    if (device_ != 0) SDL_UnlockAudioDevice(device_);
+}
+
+float Audio::speak(const std::string& text, const Vec3* source, float muffle) {
+    std::string key;
+    std::vector<std::string> numbers;
+    for (size_t i = 0; i < text.size();) {
+        if (text[i] < '0' || text[i] > '9') {
+            key += text[i++];
+        } else {
+            const size_t start = i++;
+            while (i < text.size() && text[i] >= '0' && text[i] <= '9') ++i;
+            key += '#';
+            numbers.push_back(text.substr(start, i - start));
+        }
+    }
+    std::string warning;
+    for (const char* suffix : {" Последнее предупреждение.", " Предупреждение."}) {
+        const std::string label(suffix);
+        if (key.size() > label.size() && key.compare(key.size() - label.size(), label.size(), label) == 0) {
+            key.resize(key.size() - label.size());
+            warning = label.substr(1);
+            break;
+        }
+    }
+    auto found = dialogue_.find(key);
+    std::vector<float> speech;
+    if (found != dialogue_.end()) {
+        auto append = [&](const std::vector<float>& part) {
+            if (part.empty()) return;
+            if (!speech.empty()) speech.resize(speech.size() + kRate / 32, 0.0f);
+            speech.insert(speech.end(), part.begin(), part.end());
+        };
+        for (size_t i = 0; i < found->second.size(); ++i) {
+            append(found->second[i]);
+            if (i < numbers.size())
+                for (char digit : numbers[i]) append(digits_[digit - '0']);
+        }
+        auto ending = dialogue_.find(warning);
+        if (ending != dialogue_.end()) append(ending->second.front());
+    }
+    float left = speech_ * 0.70f, right = left;
+    if (source) {
+        spatial(*source, speech_ * 1.25f, &left, &right);
+        muffle *= 0.5f;
+    }
+    if (device_ != 0) SDL_LockAudioDevice(device_);
+    dialogueBuffer_.swap(speech);
+    speechChannel_ = dialogueBuffer_.empty() ? Channel{} :
+                     Channel{&dialogueBuffer_, 0, left, right, 1.0f - 0.85f * muffle, 0.0f};
+    if (device_ != 0) SDL_UnlockAudioDevice(device_);
+    return static_cast<float>(dialogueBuffer_.size()) / kRate;
+}
+
+void Audio::stopSpeech() {
+    if (device_ != 0) SDL_LockAudioDevice(device_);
+    speechChannel_.buf = nullptr;
+    if (device_ != 0) SDL_UnlockAudioDevice(device_);
+}
+
+void Audio::pause(bool paused) {
+    if (device_ != 0) SDL_PauseAudioDevice(device_, paused ? 1 : 0);
+}
+
+int Audio::dumpSounds(const std::string& dir) const {
+    int written = 0;
+    for (int i = 0; i < kSoundCount; ++i) {
+        const std::vector<float>& b = buffers_[i];
+        if (b.empty()) continue;
+        char name[32];
+        std::snprintf(name, sizeof(name), "%02d.wav", i);
+        std::ofstream f(dir + "/" + name, std::ios::binary);
+        if (!f) continue;
+        auto u32 = [&](uint32_t v) { f.put(char(v)); f.put(char(v >> 8)); f.put(char(v >> 16)); f.put(char(v >> 24)); };
+        auto u16 = [&](uint16_t v) { f.put(char(v)); f.put(char(v >> 8)); };
+        const uint32_t bytes = static_cast<uint32_t>(b.size() * 2);
+        f.write("RIFF", 4); u32(36 + bytes); f.write("WAVEfmt ", 8);
+        u32(16); u16(1); u16(1); u32(kRate); u32(kRate * 2); u16(2); u16(16);
+        f.write("data", 4); u32(bytes);
+        for (float v : b) {
+            const int16_t q = static_cast<int16_t>(std::clamp(v, -1.0f, 1.0f) * 32767.0f);
+            u16(static_cast<uint16_t>(q));
+        }
+        ++written;
+    }
+    return written;
 }
 
 void Audio::cutAll() {
     if (device_ == 0) return;
     SDL_LockAudioDevice(device_);
     for (Channel& v : voices_) v.buf = nullptr;
+    speechChannel_.buf = nullptr;
     for (Loop& l : loops_) l.left = l.right = l.targetLeft = l.targetRight = 0;
+    for (int m = 0; m < kMusicSlots; ++m) musicGain_[m] = musicTarget_[m] = 0;
     SDL_UnlockAudioDevice(device_);
 }
 
@@ -436,19 +592,36 @@ void Audio::mix(Sint16* out, int frames) {
             Loop& lp = loops_[s];
             lp.left += (lp.targetLeft - lp.left) * 0.0008f;
             lp.right += (lp.targetRight - lp.right) * 0.0008f;
+            lp.lowpass += (lp.targetLowpass - lp.lowpass) * 0.0008f;
             const std::vector<float>& b = buffers_[s];
             if (b.empty()) continue;
-            const float v = b[lp.pos];
+            lp.lp += lp.lowpass * (b[lp.pos] - lp.lp);
+            const float v = lp.lp;
             if (++lp.pos >= b.size()) lp.pos = 0;
             l += v * lp.left;
             r += v * lp.right;
         }
-        for (Channel& v : voices_) {
-            if (v.buf == nullptr) continue;
-            const float sample = (*v.buf)[v.pos];
+        auto mixVoice = [&](Channel& v) {
+            if (v.buf == nullptr || v.buf->empty()) return;
+            v.lp += v.lowpass * ((*v.buf)[v.pos] - v.lp);
+            const float sample = v.lp;
             l += sample * v.left;
             r += sample * v.right;
             if (++v.pos >= v.buf->size()) v.buf = nullptr;
+        };
+        for (Channel& v : voices_) mixVoice(v);
+        mixVoice(speechChannel_);
+        for (int m = 0; m < kMusicSlots; ++m) {
+            const std::vector<int16_t>& mu = music_[m];
+            if (mu.empty()) continue;
+            // плавно: около секунды на подъём, тише — медленнее
+            musicGain_[m] += (musicTarget_[m] - musicGain_[m]) * 0.00005f;
+            if (musicGain_[m] > 0.0001f) {
+                l += mu[musicPos_[m]] / 32768.0f * musicGain_[m];
+                r += mu[musicPos_[m] + 1] / 32768.0f * musicGain_[m];
+            }
+            musicPos_[m] += 2;
+            if (musicPos_[m] >= mu.size()) musicPos_[m] = 0;
         }
         // Мягкое ограничение вместо хрипа при перегрузке.
         out[i * 2 + 0] = static_cast<Sint16>(std::tanh(l * master_) * 32000.0f);

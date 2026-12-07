@@ -1,4 +1,5 @@
 dev new
+dev norelease
 dev rating 10
 dev endday
 dev state
@@ -12,7 +13,7 @@ wait 3
 shot scenario_shots/bl_b_corridor_red.ppm
 wait 320
 dev state
-dev tp 9.5 9.0 90 0
+dev tp 6.6 9.2 90 0
 wait 60
 shot scenario_shots/bl_c_fork_line.ppm
 wait 150
@@ -26,11 +27,37 @@ wait 5
 dev state
 wait 120
 shot scenario_shots/bl_f_closing.ppm
-wait 200
-dev state
 wait 300
 dev state
-shot scenario_shots/bl_g_ending.ppm
+shot scenario_shots/bl_g_transfer_black.ppm
+wait 700
+dev state
+shot scenario_shots/al_a_wake.ppm
+key W 30
+wait 60
+dev state
+wait 300
+shot scenario_shots/al_b_gate.ppm
+wait 600
+dev state
+shot scenario_shots/al_c_arrived.ppm
+wait 120
+key D 2
+wait 140
+shot scenario_shots/al_d_lean.ppm
+dev state
+wait 500
+shot scenario_shots/al_e_typing.ppm
+dev state
+wait 1500
+dev state
+shot scenario_shots/al_f_leaving.ppm
+wait 900
+dev state
+shot scenario_shots/al_g_alone.ppm
+wait 1200
+dev state
+shot scenario_shots/bl_h_ending.ppm
 key ENTER
 wait 5
 dev state

@@ -1,0 +1,31 @@
+# Просим пропустить маршрут в первый и второй день. Первый проход сохраняется.
+dev new
+dev skipfade
+wait 380
+dev tp 6.5 9.0 90 0
+wait 60
+key F
+wait 50
+dev state
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev state
+dev endday
+dev skipfade
+wait 380
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 80
+dev tp 12.9 0.0 0 0
+wait 280
+key F
+wait 80
+dev state
+dev finish-tests
+wait 380
+key F
+wait 80
+dev state

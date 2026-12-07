@@ -1,0 +1,45 @@
+# Ступень тревоги 3 (день 8): чужой номер утром, дверь открывается позже,
+# тело на галерее перестаёт слушаться, ожидание после заданий со сбоями терминала,
+# изнутри конвоира — стон.
+dev new
+dev norelease
+dev day 7
+dev rating 50
+dev endday
+dev state
+wait 30
+dev skipfade
+wait 540
+dev state
+shot scenario_shots/dr_a_door_still_closed.ppm
+wait 900
+dev state
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.8 0 0
+wait 780
+key W 20
+wait 30
+dev state
+shot scenario_shots/dr_b_stall.ppm
+wait 200
+dev tp 12.5 -11.8 0 0
+wait 600
+dev state
+dev finish
+wait 20
+dev tp 12.5 -13.2 0 -12
+wait 300
+dev state
+wait 600
+dev state
+shot scenario_shots/dr_c_anomaly.ppm
+dev finish-tests
+wait 520
+dev state
+wait 200
+dev state
+wait 400
+dev state

@@ -1,0 +1,78 @@
+# День 3: «Сектор занят» при 74 → 72. На обратном пути окна горят,
+# утром Д-4 тёмный и на галерее звучит «Жильцы сектора Д-4 переведены» (флаг 2).
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev day 3
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+dev finish-tests
+wait 60
+dev rating 74
+wait 200
+dev state
+dev tp 9.0 -12.6 0 -8
+wait 3
+shot scenario_shots/story_mark_a_panel.ppm
+dev tp 8.62 -14.1 0 -48
+wait 3
+key E
+wait 30
+dev state
+dev tp 9.0 -12.6 0 -8
+wait 3
+shot scenario_shots/story_mark_b_panel_after.ppm
+key E
+wait 10
+dev state
+wait 300
+dev state
+dev tp 12.9 2.0 -100 6
+wait 3
+wait 200
+shot scenario_shots/story_mark_c_d4_back.ppm
+dev state
+dev tp 12.9 -6.0 180 0
+wait 120
+dev tp 12.9 2.0 -100 6
+wait 240
+dev tp 12.5 8.6 180 0
+wait 60
+dev tp 6.5 9.0 180 0
+wait 60
+dev tp 6.5 12.0 180 0
+wait 160
+dev state
+dev tp 6.3 12.9 -90 -62
+wait 3
+key E
+wait 420
+dev state
+dev skipfade
+wait 360
+dev state
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 2.0 -100 6
+wait 3
+wait 200
+shot scenario_shots/story_mark_d_d4_next.ppm
+wait 200
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+dev state

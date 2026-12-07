@@ -1,0 +1,23 @@
+# Два предупреждения переживают загрузку; третье запускает расправу;
+# выход посреди неё и «Продолжить» снова ведут к концовке killed. Без --nosave.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev strike
+wait 200
+dev strike
+wait 200
+dev state
+dev continue
+wait 30
+dev state
+dev strike
+wait 30
+dev state
+dev continue
+wait 30
+dev state
+wait 400
+dev state

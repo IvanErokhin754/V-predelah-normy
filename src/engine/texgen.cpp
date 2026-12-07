@@ -1,5 +1,7 @@
 #include "texgen.h"
 
+#include "math3d.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -78,11 +80,47 @@ std::string num(int v) { return std::to_string(v); }
 
 const Color kInk{24, 26, 24, 255};
 
+// Текстуры из файлов (data/textures/*.ppm, см. tools/import_textures.py).
+std::string gTextureDir;
+
+// Двоичный PPM (P6, 8 бит). Без файла или при ошибке — false: тогда текстура
+// рисуется кодом, как раньше.
+bool loadOverride(const char* name, Image* out) {
+    if (gTextureDir.empty()) return false;
+    FILE* f = std::fopen((gTextureDir + name + ".ppm").c_str(), "rb");
+    if (!f) return false;
+    char magic[3] = {0, 0, 0};
+    int w = 0, h = 0, maxv = 0;
+    const bool header = std::fscanf(f, "%2s %d %d %d", magic, &w, &h, &maxv) == 4 &&
+                        magic[0] == 'P' && magic[1] == '6' && w > 0 && h > 0 && w <= 4096 &&
+                        h <= 4096 && maxv == 255;
+    std::fgetc(f); // один пробельный символ после заголовка
+    std::vector<unsigned char> rgb(static_cast<size_t>(w) * h * 3);
+    const bool ok = header && std::fread(rgb.data(), 1, rgb.size(), f) == rgb.size();
+    std::fclose(f);
+    if (!ok) {
+        std::fprintf(stderr, "Текстура %s%s.ppm не прочитана — используется встроенная\n", gTextureDir.c_str(), name);
+        return false;
+    }
+    Image img(w, h);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            const unsigned char* p = &rgb[(static_cast<size_t>(y) * w + x) * 3];
+            img.set(x, y, Color{p[0], p[1], p[2], 255});
+        }
+    *out = img;
+    return true;
+}
+
 } // namespace
+
+void setTextureDir(const std::string& dir) { gTextureDir = dir; }
 
 // ------------------------------------------------------------------- грубые
 
 Image concrete() {
+    Image file;
+    if (loadOverride("concrete", &file)) return file;
     Image img(64, 64);
     const Color base{120, 122, 116, 255};
     for (int y = 0; y < 64; ++y)
@@ -108,6 +146,8 @@ Image concrete() {
 }
 
 Image paint() {
+    Image file;
+    if (loadOverride("paint", &file)) return file;
     Image img(64, 64);
     const Color green{74, 96, 82, 255};
     const Color bare{116, 118, 112, 255};
@@ -132,6 +172,8 @@ Image paint() {
 }
 
 Image floorTiles() {
+    Image file;
+    if (loadOverride("floor", &file)) return file;
     Image img(64, 64);
     const Color base{92, 88, 80, 255};
     for (int y = 0; y < 64; ++y)
@@ -246,32 +288,68 @@ Image pillow() {
 }
 
 Image robotBody() {
-    Image img(128, 128);
-    const Color base{98, 106, 84, 255};
-    fillNoisy(img, base, 111, 0.2f);
-    // Листы обшивки и болты.
-    for (int y = 0; y < 128; y += 32)
-        for (int x = 0; x < 128; x += 32) {
-            img.frameRect(x, y, 32, 32, 1, mul(base, 0.55f));
-            rivet(img, x + 3, y + 3, base);
-            rivet(img, x + 27, y + 3, base);
-            rivet(img, x + 3, y + 27, base);
-            rivet(img, x + 27, y + 27, base);
+    Image img(96, 128);
+    const Color enamel{88, 92, 87, 255};
+    const Color rawSteel{109, 112, 103, 255};
+    const Color oxide{61, 45, 38, 255};
+    const Color grease{44, 45, 41, 255};
+    for (int y = 0; y < img.h; ++y) {
+        for (int x = 0; x < img.w; ++x) {
+            const float broad = vnoise(x / 33.0f, y / 41.0f, 117, 4);
+            const float fine = rnd(x, y, 111);
+            const float vertical = vnoise(x / 3.0f, y / 26.0f, 112, 32);
+            const int edge = std::min(std::min(x, img.w - 1 - x), std::min(y, img.h - 1 - y));
+            const float dirt = clamp01((vertical - 0.43f) * 1.35f + (y / 127.0f) * 0.12f);
+            Color c = mix(enamel, grease, dirt);
+            c = mul(c, 0.72f + 0.45f * broad + (fine - 0.5f) * 0.15f);
+            if ((edge < 5 && fine < 0.24f - 0.036f * edge) ||
+                (broad > 0.72f && vertical > 0.64f && fine > 0.76f))
+                c = mix(c, (fine > 0.84f || edge == 0) ? rawSteel : oxide, 0.64f);
+            img.set(x, y, c);
         }
-    // Предупреждающие шевроны.
-    for (int y = 96; y < 108; ++y)
-        for (int x = 0; x < 128; ++x)
-            img.set(x, y, ((x + y) / 6) % 2 ? Color{176, 144, 40, 255} : Color{28, 28, 26, 255});
-    // Трафаретный номер.
-    font::drawText(img, 40, 40, 2, Color{214, 210, 190, 255}, "К-07");
-    rustStreaks(img, 112, 18, Color{104, 60, 34, 255});
+    }
+    rustStreaks(img, 115, 11, oxide);
+    return img;
+}
+
+Image robotPanel() {
+    Image img = robotBody();
+    const Color gasket{36, 37, 34, 255};
+    const Color raw{112, 113, 104, 255};
+    img.frameRect(0, 0, img.w, img.h, 2, gasket);
+    img.fillRect(3, 3, 88, 1, Color{90, 93, 85, 255});
+    for (int x : {6, 86})
+        for (int y : {7, 118}) rivet(img, x, y, raw);
+
+    // Номер привязан к лючку на груди и не повторяется на боковинах.
+    font::drawText(img, 51, 12, 1, Color{143, 140, 120, 255}, "К-07");
+    for (int x = 52; x < 81; ++x)
+        for (int y = 13; y < 26; ++y)
+            if (rnd(x, y, 118) < 0.13f) img.set(x, y, Color{78, 78, 69, 255});
+
+    // Перфорация под сервисной накладкой и металлический шов.
+    for (int y = 43; y < 83; y += 7) {
+        img.fillRect(10, y, 56, 3, Color{39, 42, 38, 255});
+        img.fillRect(10, y + 3, 51, 1, Color{100, 103, 94, 255});
+    }
+    img.fillRect(7, 95, 80, 1, gasket);
+    img.fillRect(9, 96, 78, 1, Color{92, 95, 85, 255});
     return img;
 }
 
 Image robotDark() {
     Image img(64, 64);
-    fillNoisy(img, Color{52, 54, 54, 255}, 121, 0.3f);
-    for (int y = 0; y < 64; y += 8) img.fillRect(0, y, 64, 1, Color{24, 24, 24, 255}); // траки
+    const Color metal{59, 62, 60, 255}, mud{51, 43, 36, 255};
+    for (int y = 0; y < img.h; ++y) {
+        for (int x = 0; x < img.w; ++x) {
+            const float oil = vnoise(x / 15.0f, y / 11.0f, 121, 5);
+            const float grain = rnd(x, y, 122);
+            Color c = mul(mix(metal, mud, clamp01((oil - 0.32f) * 1.5f)), 0.58f + oil * 0.55f + grain * 0.13f);
+            if (y % 9 == 0 && grain > 0.23f) c = mul(c, 0.65f);
+            if (y % 9 == 1 && grain > 0.68f) c = mul(c, 1.29f);
+            img.set(x, y, c);
+        }
+    }
     return img;
 }
 
@@ -299,6 +377,8 @@ Image crate() {
 }
 
 Image tableTop() {
+    Image file;
+    if (loadOverride("table", &file)) return file;
     Image img(64, 64);
     fillNoisy(img, Color{88, 84, 78, 255}, 141, 0.2f);
     img.frameRect(0, 0, 64, 64, 2, Color{46, 44, 42, 255});
@@ -342,6 +422,64 @@ Image cloth(Color base, Color stripe) {
 }
 
 Image flat(Color c) { return Image(8, 8, c); }
+
+Image robotEye() {
+    Image img(64, 16, Color{10, 10, 10, 255});
+    for (int y = 1; y < 15; ++y) {
+        for (int x = 1; x < 63; ++x) {
+            // Тёмное защитное стекло. Тепло рассеивается вокруг одного датчика.
+            const float glass = 15.0f + 16.0f * rnd(x, y, 251) + (y < 5 ? 8.0f : 0.0f);
+            const float dx = x - 34.5f, dy = (y - 7.5f) * 1.6f;
+            const float r = std::sqrt(dx * dx + dy * dy);
+            const float lens = 170.0f * (1.0f - smooth01(r / 7.0f));
+            const uint8_t c = toByte(glass + lens);
+            img.set(x, y, Color{c, c, c, 255});
+        }
+    }
+    return img;
+}
+
+Image sectorSign(const std::string& text) {
+    // «СЕКТОР» мелко слева, номер — крупно справа: читается с другой стороны шахты.
+    Image img(256, 96, Color{38, 46, 42, 255});
+    for (int y = 0; y < 96; ++y)
+        for (int x = 0; x < 256; ++x)
+            if (rnd(x / 2, y / 2, 261) > 0.93f) img.set(x, y, Color{24, 28, 26, 255}); // сколы краски
+    img.frameRect(4, 4, 248, 88, 3, Color{150, 146, 120, 255});
+    const Color ink{222, 214, 176, 255};
+    font::drawText(img, 16, 38, 2, ink, "СЕКТОР");
+    font::drawText(img, 124, 16, 4, ink, text);
+    return img;
+}
+
+Image sectorStencil(const std::string& text) {
+    // Трафарет краской прямо по бетону: вокруг букв — прозрачно.
+    Image img(128, 64, Color{0, 0, 0, 0});
+    const Color paint{206, 198, 164, 255};
+    font::drawText(img, 16, 0, 4, paint, text);
+    for (int y = 0; y < 64; ++y)
+        for (int x = 0; x < 128; ++x)
+            if (img.get(x, y).a > 0 && rnd(x, y, 271) > 0.86f) img.set(x, y, Color{0, 0, 0, 0}); // облезла
+    return img;
+}
+
+Image lightSpill() {
+    Image img(32, 16, Color{0, 0, 0, 0});
+    static const float bayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+    for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 32; ++x) {
+            const float depth = 1.0f - y / 16.0f;                       // от двери вглубь
+            const float edge = std::min(1.0f, std::min(x, 31 - x) / 5.0f); // края щели темнее
+            float v = depth * depth * (0.45f + 0.55f * edge);
+            v *= 0.85f + 0.3f * (rnd(x, y, 241) - 0.5f);
+            const float threshold = (bayer[y % 4][x % 4] + 0.5f) / 16.0f;
+            if (v * 1.6f < threshold) continue; // прозрачный пиксель: край рассыпается
+            const float level = std::floor(std::min(1.0f, v * 1.3f) * 5.0f) / 5.0f + 0.12f;
+            const uint8_t c = static_cast<uint8_t>(std::min(255.0f, level * 255.0f));
+            img.set(x, y, Color{c, c, c, 255});
+        }
+    return img;
+}
 
 // -------------------------------------------------------------------- детали
 
@@ -443,6 +581,40 @@ Image invoice(int crateNo, int sealNo) {
     for (int x = 0; x < 70; ++x)
         img.fillRect(150 + x, 292 + static_cast<int>(6 * std::sin(x * 0.45f)), 2, 2, Color{40, 50, 110, 255});
     img.frameRect(24, 276, 40, 34, 2, Color{130, 40, 40, 255});
+    return img;
+}
+
+Image powerPanel(int sector, int occupied, int status, bool active) {
+    Image img = controlPanel("ПИТАНИЕ · КРЫЛО Д");
+    const Color screen{18, 14, 12, 255};
+    const Color led = active ? Color{238, 70, 48, 255} : Color{176, 58, 42, 255};
+    const Color ledDim = Color{86, 40, 32, 255};
+    const bool on = status == 0 || status == 2; // основное питание ещё есть
+    // Табло сектора.
+    img.fillRect(28, 56, 200, 92, screen);
+    img.frameRect(28, 56, 200, 92, 3, Color{50, 52, 52, 255});
+    font::drawText(img, 40, 64, 2, led, "СЕКТОР Д-" + std::to_string(sector));
+    font::drawText(img, 40, 100, 2, occupied > 0 ? led : ledDim, "ЗАНЯТО: " + std::to_string(occupied));
+    if (occupied > 0) img.fillRect(204, 106, 12, 12, led);
+    // Состояние питания — строкой под табло.
+    static const char* const states[] = {"ОСНОВНОЕ ПИТАНИЕ ВКЛЮЧЕНО", "ПИТАНИЕ ОТКЛЮЧЕНО", "ОТКЛЮЧЕНИЕ ОТЛОЖЕНО",
+                                         "РЕЗЕРВНОЕ ПИТАНИЕ", "ЖИЛЬЦЫ ПЕРЕВЕДЕНЫ"};
+    const Color stateColor = on ? Color{120, 200, 120, 255} : Color{214, 150, 60, 255};
+    img.fillRect(24, 154, 208, 18, screen);
+    font::drawTextCentered(img, 128, 155, 1, stateColor, states[std::clamp(status, 0, 4)]);
+    // Схема линии: шина и отводы; средний — сектор.
+    const Color wire{40, 44, 44, 255};
+    img.fillRect(28, 180, 200, 4, wire);
+    for (int i = 0; i < 5; ++i) {
+        const int x = 40 + i * 44;
+        img.fillRect(x, 180, 4, 16, wire);
+        const Color c = i == 2 ? (on ? led : (status == 3 ? Color{200, 120, 40, 255} : ledDim))
+                               : Color{70, 74, 72, 255};
+        img.fillRect(x - 6, 196, 16, 10, c);
+    }
+    const bool confirmed = status != 0;
+    img.fillRect(24, 214, 208, 24, confirmed ? Color{70, 110, 74, 255} : Color{168, 138, 40, 255});
+    font::drawTextCentered(img, 128, 218, 1, kInk, confirmed ? "ПОДТВЕРЖДЕНО СИСТЕМОЙ" : "ПЛАНОВОЕ ОТКЛЮЧЕНИЕ");
     return img;
 }
 

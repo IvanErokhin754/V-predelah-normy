@@ -1,0 +1,49 @@
+# Выбор «Рубильника» переживает загрузку: после «Продолжить» смена закрыта,
+# Д-4 тёмный, рейтинг 67; повторный рычаг ничего не меняет. Запускать без --nosave.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev day 3
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+dev finish-tests
+wait 60
+dev rating 74
+wait 200
+dev tp 9.7 -13.6 0 -13
+wait 3
+key E
+wait 30
+dev state
+dev continue
+wait 30
+dev state
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+wait 200
+dev tp 9.7 -13.6 0 -13
+wait 3
+key E
+wait 30
+dev state

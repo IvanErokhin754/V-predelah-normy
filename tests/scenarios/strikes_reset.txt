@@ -1,0 +1,14 @@
+# Новый день начинается с нуля предупреждений.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev strike
+wait 200
+dev strike
+wait 200
+dev state
+dev endday
+wait 30
+dev state

@@ -1,0 +1,22 @@
+# Первый выход на галерею: игрок стоит и смотрит вверх/вниз. Первые 12 с
+# отставание не считается (strikes=0); дальше — правила v0.2 (strikes=1).
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 11.6 8.7 90 0
+wait 120
+dev tp 12.5 4.6 -60 45
+wait 3
+shot scenario_shots/intro_a_first_up.ppm
+wait 120
+dev tp 12.5 4.6 -60 -35
+wait 3
+shot scenario_shots/intro_b_down.ppm
+wait 530
+dev state
+wait 900
+dev state

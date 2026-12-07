@@ -1,0 +1,53 @@
+# День 3: «Резерв» при 50 → 58. Следующее обычное утро: дверь открыта,
+# конвоир молчит ~5 с (на 360-м кадре ещё MorningCall), флаг 4.
+dev new
+dev norelease
+wait 30
+dev skipfade
+wait 360
+dev day 3
+wait 30
+dev skipfade
+wait 360
+dev tp 6.5 9.0 90 0
+wait 60
+dev tp 12.5 8.6 0 0
+wait 240
+dev tp 12.9 0.0 0 0
+wait 400
+dev tp 12.5 -11.8 0 0
+wait 700
+dev state
+dev finish-tests
+wait 60
+dev rating 50
+wait 200
+dev tp 9.18 -14.1 0 -48
+wait 3
+key E
+wait 30
+dev state
+wait 300
+dev tp 12.9 -6.0 180 0
+wait 120
+dev tp 12.9 2.0 -100 6
+wait 240
+dev tp 12.5 8.6 180 0
+wait 60
+dev tp 6.5 9.0 180 0
+wait 60
+dev tp 6.5 12.0 180 0
+wait 160
+dev state
+dev tp 6.3 12.9 -90 -62
+wait 3
+key E
+wait 420
+dev state
+dev skipfade
+wait 360
+dev state
+wait 200
+dev state
+wait 200
+dev state
