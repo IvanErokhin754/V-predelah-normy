@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>В пределах нормы</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#080b0a;color:#b3c3b8;font:14px/1.4 system-ui,sans-serif}
+main{width:min(1280px,100vw,calc((100dvh - 72px)*16/9))}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#040504;border:1px solid #25312b}
+canvas{width:100%;height:100%;display:block;outline:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:1.5rem;text-align:center;background:#080d0b;pointer-events:none}
+#status[hidden]{display:none}
+footer{padding:8px 10px 0;text-align:center}
+b{font-weight:600;color:#e2ece5}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage">
+    <canvas id="canvas" tabindex="0" aria-label="В пределах нормы. Игровой экран"></canvas>
+    <p id="status" role="status">Загрузка игры…</p>
+  </div>
+  <footer><b>Щёлкните по игре</b> · Меню ↑ ↓ и Enter · Движение WASD · Обзор мышью или стрелками · Действие E · Выход из терминала или пауза Esc</footer>
+</main>
+<script id="game-assets" type="application/octet-stream">ASSET_PAYLOAD</script>
+<script>
+var Module = (() => {
+const canvas = document.getElementById("canvas");
+const statusBox = document.getElementById("status");
+const storedFiles = ["save.dat", "settings.ini"];
+const progressPrefix = "v-predelah-normy/web-v1/";
+let acceptsInput = false;
+let wasLocked = false;
+let unlockTime = -1000;
+
+function openProgress() {
+    FS.mkdir("/progress");
+    for (const file of storedFiles) {
+        try {
+            const saved = localStorage.getItem(progressPrefix + file);
+            if (saved !== null) FS.writeFile("/progress/" + file, saved);
+        } catch (error) {
+            console.warn("Сохранение браузера недоступно", error);
+        }
+    }
+}
+
+function persistProgress() {
+    for (const file of storedFiles) {
+        const path = "/progress/" + file;
+        try {
+            if (FS.analyzePath(path).exists) {
+                localStorage.setItem(progressPrefix + file, FS.readFile(path, {encoding:"utf8"}));
+            } else {
+                localStorage.removeItem(progressPrefix + file);
+            }
+        } catch (error) {
+            console.warn("Прохождение сохранено только в текущем сеансе", error);
+        }
+    }
+}
+
+async function unpackGame() {
+    const embedded = document.getElementById("game-assets");
+    const binary = atob(embedded.textContent);
+    const compressed = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) compressed[index] = binary.charCodeAt(index);
+    embedded.remove();
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const data = new Uint8Array(await new Response(stream).arrayBuffer());
+    const decoder = new TextDecoder();
+    const view = new DataView(data.buffer);
+    for (let offset = 0; offset < data.length;) {
+        const pathLength = view.getUint16(offset, true);
+        const fileLength = view.getUint32(offset + 2, true);
+        offset += 6;
+        const path = decoder.decode(data.subarray(offset, offset + pathLength));
+        offset += pathLength;
+        FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+        FS.writeFile(path, data.subarray(offset, offset + fileLength));
+        offset += fileLength;
+    }
+}
+
+function showGameStatus(message) {
+    statusBox.hidden = false;
+    statusBox.textContent = message;
+}
+
+canvas.addEventListener("pointerdown", event => {
+    if (!acceptsInput || event.button !== 0) return;
+    canvas.focus();
+    if (document.pointerLockElement === canvas) {
+        Module._norma_mouse_press();
+    } else {
+        const request = canvas.requestPointerLock?.();
+        request?.catch(() => {});
+    }
+});
+document.addEventListener("mousemove", event => {
+    if (acceptsInput && document.pointerLockElement === canvas)
+        Module._norma_mouse_move(event.movementX, event.movementY);
+});
+document.addEventListener("pointerlockchange", () => {
+    const locked = document.pointerLockElement === canvas;
+    if (wasLocked && !locked && acceptsInput) {
+        unlockTime = performance.now();
+        Module._norma_escape();
+    }
+    wasLocked = locked;
+});
+canvas.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    showGameStatus("Графический контекст потерян. Обновите страницу, чтобы продолжить.");
+});
+
+return {
+    canvas,
+    persistProgress,
+    showGameStatus,
+    setGameCapture(active) {
+        acceptsInput = Boolean(active);
+        statusBox.hidden = acceptsInput;
+        if (!acceptsInput && document.pointerLockElement === canvas) document.exitPointerLock();
+    },
+    browserHandlesEscape() {
+        return wasLocked || performance.now() - unlockTime < 180;
+    },
+    onAbort(reason) {
+        console.error(reason);
+        showGameStatus("Браузер не смог запустить игру. Попробуйте актуальную версию Chrome, Edge или Firefox.");
+    },
+    preRun: [() => {
+        addRunDependency("game-data");
+        openProgress();
+        unpackGame().then(() => removeRunDependency("game-data")).catch(error => {
+            console.error(error);
+            showGameStatus("Не удалось распаковать данные игры. Попробуйте открыть файл в актуальном Chrome, Edge или Firefox.");
+        });
+    }]
+};
+})();
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

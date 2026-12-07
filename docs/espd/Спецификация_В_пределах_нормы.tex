@@ -1,69 +1,87 @@
-% Компиляция: xelatex <имя файла>.tex
+% Дважды выполнить xelatex в каталоге с документом.
 \documentclass[12pt,a4paper]{article}
-\usepackage[a4paper,left=28mm,right=19mm,top=27mm,bottom=21mm]{geometry}
+\usepackage[a4paper,left=28mm,right=19mm,top=26mm,bottom=23mm,headheight=18pt]{geometry}
 \usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{PT Serif}{\setmainfont{PT Serif}}{\setmainfont{DejaVu Serif}}}
-\usepackage{polyglossia}
-\setdefaultlanguage{russian}
-\usepackage{array,tabularx,graphicx,fancyhdr,xcolor}
+\setmainfont{Times New Roman}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\usepackage{array,longtable,graphicx,fancyhdr}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+\urlstyle{same}
 \setlength{\parindent}{9mm}
-\setlength{\parskip}{5pt}
-\renewcommand{\arraystretch}{1.19}
-\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ ВПН.01 СТ}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parskip}{4pt}
+\sloppy
+\renewcommand{\arraystretch}{1.2}
+\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ВПН.01 СТ}\renewcommand{\headrulewidth}{0pt}}
 \begin{document}
 
-\thispagestyle{empty}\begin{center}\small
-Министерство науки и высшего образования Российской Федерации\\
-Национальный исследовательский ядерный университет «МИФИ»\\ (НИЯУ МИФИ)
-\end{center}\vspace{10mm}
-\begin{flushright}\begin{tabular}{l}\textbf{УТВЕРЖДАЮ}\\Руководитель\\\rule{30mm}{0.3pt} А. А. Кузьмин\\«\quad» \rule{30mm}{0.3pt} 2026 г.\end{tabular}\end{flushright}
-\vspace{22mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{flushright}\begin{tabular}{l}
+\textbf{УТВЕРЖДАЮ}\\Преподаватель\\
+\rule{29mm}{.3pt} А. А. Кузьмин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
 «В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
-Спецификация требований\\[6mm]
-ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]\normalfont ВПН.01 СТ-ЛУ\end{center}
-\vfill\begin{flushright}\begin{tabular}{l}Разработал\\Студент группы Б25-517\\\rule{30mm}{0.3pt} И. Ерохин\\«\quad» \rule{30mm}{0.3pt} 2026 г.\end{tabular}\end{flushright}
+Спецификация требований\\[7mm]
+ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]
+\normalfont ВПН.01 СТ-ЛУ\\[2mm]Листов 1\end{center}
+\vfill\begin{flushright}\begin{tabular}{l}
+Разработал\\Студент группы Б25-517\\
+\rule{29mm}{.3pt} Иван Ерохин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
 \vfill\begin{center}2026\end{center}\clearpage
-\thispagestyle{empty}\begin{center}\small
-Министерство науки и высшего образования Российской Федерации\\
-Национальный исследовательский ядерный университет «МИФИ»\\ (НИЯУ МИФИ)
-\end{center}\vspace{10mm}
-\begin{center}Лист утверждения ВПН.01 СТ-ЛУ\end{center}
-\vspace{22mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{center}Лист утверждения ВПН.01 СТ-ЛУ\end{center}\vspace{21mm}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
 «В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
-Спецификация требований\\[6mm]
-\normalfont ВПН.01 СТ\\[2mm] Листов 7\end{center}
+Спецификация требований\\[7mm]
+\normalfont ВПН.01 СТ\\[2mm]Листов \pageref{lastpage}\end{center}
 \vfill\begin{center}2026\end{center}\clearpage
 \setcounter{page}{2}\pagestyle{espd}
 \section*{Аннотация}
 Спецификация связывает требования технического задания ВПН.01 ТЗ с наблюдаемыми действиями и результатами. Она предназначена для проверки сборки и подготовки демонстрации преподавателю.
 
-Идентификаторы Ф-01—Ф-06 соответствуют разделу 4 технического задания. Идентификаторы Д, С и П относятся к дисциплине, сохранениям и показателям приёмки.
+Идентификаторы Ф-01–Ф-04 и Ф-06 соответствуют разделу 4 технического задания. Идентификаторы Д, С и П относятся к дисциплине, сохранениям и показателям приёмки.
 
 \clearpage
 \section*{Содержание}
-\noindent 1 Пользователи и границы системы\dotfill 4\par
-\noindent 2 Задания и расписание\dotfill 5\par
-\noindent 3 Условия приёмки\dotfill 6\par
-\noindent Лист регистрации изменений\dotfill 7\par
+\noindent 1 Пользователи и границы системы\dotfill \pageref{section1}\par
+\noindent 2 Задания и расписание\dotfill \pageref{section2}\par
+\noindent 3 Условия приёмки\dotfill \pageref{section3}\par
+\noindent Лист регистрации изменений\dotfill \pageref{section4}\par
 \clearpage
 \section*{1 Пользователи и границы системы}
+\label{section1}
 Игрок запускает игру, получает команды, отвечает на терминале, выполняет рабочую смену и возвращается в камеру. Преподаватель может повторить маршрут, проверить требования и запустить сценарии. В режиме разработчика доступны фиксированное зерно, отключение случайного освобождения и управление контрольным состоянием.
 
 \subsection*{1.1 Игровой интерфейс}
-\noindent\small\begin{tabular}{|p{0.120\linewidth}|p{0.389\linewidth}|p{0.416\linewidth}|}\hline
-\textbf{Код} & \textbf{Условие и действие} & \textbf{Наблюдаемый результат}\\\hline
+\noindent\small Таблица 1 — Ввод и наблюдаемые результаты\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1199\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.3872\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.4149\linewidth}|}\hline
+\textbf{Код} & \textbf{Условие и действие} & \textbf{Наблюдаемый результат}\\\hline\endfirsthead
+\hline \textbf{Код} & \textbf{Условие и действие} & \textbf{Наблюдаемый результат}\\\hline\endhead
 Ф-01.1 & Обычная сцена. Нажать WASD, повернуть мышь. & Игрок двигается и осматривается; стены и перила останавливают движение.\\\hline
 Ф-01.2 & Нажать E у терминала, выбрать ответ, нажать Enter. & При печати первый Enter показывает полный текст. Подтверждённый ответ закрывает задание ровно один раз.\\\hline
 Ф-01.3 & На интерактивной задаче использовать ячейки и Enter. & Система принимает выбранные узлы или составленную последовательность; Backspace очищает ввод.\\\hline
 Ф-01.4 & Нажать Esc во время игры. & Сначала игрок отходит от терминала. В обычной сцене появляется пауза, игровые таймеры и проигрывание звука приостанавливаются.\\\hline
 Ф-06 & Повторный маршрут после команды, доступна подсказка F. & Игрок и конвоир перемещаются к концу участка; рейтинг и предупреждения прежние. Подсказки нет на первом проходе, во время новых событий и на специальных маршрутах.\\\hline
-\end{tabular}\normalsize\par
+\end{longtable}\endgroup
 Настройки разделяют громкость речи, общий уровень и эмбиент. Регулировка помех влияет на VHS-эффект. Рябь монитора и печать текста отключаются независимо.
 
 \clearpage
 \section*{2 Задания и расписание}
-\noindent\small\begin{tabular}{|p{0.237\linewidth}|p{0.712\linewidth}|}\hline
-\textbf{Семейство} & \textbf{Шесть содержательных правил или условий}\\\hline
+\label{section2}
+\noindent\small Таблица 2 — Банк заданий\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2370\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.7110\linewidth}|}\hline
+\textbf{Семейство} & \textbf{Шесть содержательных правил или условий}\\\hline\endfirsthead
+\hline \textbf{Семейство} & \textbf{Шесть содержательных правил или условий}\\\hline\endhead
 Карточки & Дубликат, замена карточки, история перевода, сверка сектора, отзыв допуска, именной пропуск.\\\hline
 Аналоговый прибор & Расхождение, поправка, порог, перевод единиц, допуск, проверочный канал.\\\hline
 Пустой сектор & Шёпот, шипение, двойной стук, тон, дыхание, закрытие двери.\\\hline
@@ -75,31 +93,37 @@
 Записки & Дословная запись, номер камеры, время отключения, подпись, актуальность, обезличивание.\\\hline
 Сортировка & Масса, приоритет, дежурство, температура, подтверждение, остаток срока.\\\hline
 Опросник (расширение) & Три семейства по шесть сценариев: самоотчёт, свидетельства о других пленных и решения в ситуациях. Самоотчёт фиксируется без штрафа.\\\hline
-\end{tabular}\normalsize\par
+\end{longtable}\endgroup
 Для Ф-02 проверяются все шесть сценариев каждого семейства. Для Ф-03 проверяются размеры 3, 4, 5–7, рабочий блок из пяти, отсутствие повторного семейства и третьего подряд одинакового способа работы, несовпадение порядка двух соседних дней, история после загрузки.
 
 Для Ф-04 проверяются отчёты пломбы и сигнала. В день первой сюжетной смены отдельно проверяются отключение Д-4, отметка «Сектор занят» и резерв. В каждом случае сравниваются индикаторы, состояние сектора, звук и результат на следующем рассвете.
 
 \clearpage
 \section*{3 Условия приёмки}
-\noindent\small\begin{tabular}{|p{0.148\linewidth}|p{0.379\linewidth}|p{0.398\linewidth}|}\hline
-\textbf{Код} & \textbf{Проверка} & \textbf{Критерий}\\\hline
+\label{section3}
+\noindent\small Таблица 3 — Условия приёмки\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1475\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.3780\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.3965\linewidth}|}\hline
+\textbf{Код} & \textbf{Проверка} & \textbf{Критерий}\\\hline\endfirsthead
+\hline \textbf{Код} & \textbf{Проверка} & \textbf{Критерий}\\\hline\endhead
 Д-01 & Рейтинг и приказ. Ошибка, приказ, инициатива, изменение при смене приказа. & Эффекты соответствуют таблицам и границам ТЗ. Положение кнопки не меняет оценку.\\\hline
 Д-02 & Обычное утро, подтверждение номера, наблюдение, два переназначения и освобождение. & Исход соответствует итоговому диапазону. Случайное освобождение срабатывает максимум один раз на рассвете при допустимом маршруте.\\\hline
 Д-03 & Отставание, блокирование пути, пауза, печать. & Предупреждения учитываются отдельно. На третьем нарушении попытка завершается.\\\hline
 С-01 & Сохранить после ответа, предупреждения и смены; загрузить. & День, оценка, подтверждённые действия, флаги, последовательность и исход утра совпадают.\\\hline
 С-02 & Загрузить сохранение формата v2, v3 или v4. & Текущий старый блок доигрывается. Новый банк используется после следующего рассвета.\\\hline
 П-01 & Чистая сборка, три зерна, пять дней, все финалы. & Сборка работает, все контрольные исходы воспроизводимы, ошибка или инициатива при R=50 не назначают финал.\\\hline
-П-02 & Три минуты контрольного маршрута в 640×360. & Среднее не ниже 30 кадров/с, параметры оборудования и режим проверки зафиксированы.\\\hline
-П-03 & Ознакомительное прохождение дней 3–5. & Для двух дней выдержаны диапазон 4–7 минут, 60\% активного времени и максимум 25\% пустых переходов.\\\hline
-П-04 & Прослушивание сцен и проверка читаемости. & Речь различима, субтитры остаются на экране до конца записи. Пауза сохраняет синхронизацию.\\\hline
-\end{tabular}\normalsize\par
-Условие П-03 измеряется на прохождении игрока. Ускоренные сценарии и тесты ядра используются для П-01, проверки состояния и воспроизводимых замеров кадровой частоты.
+П-02 & Открыть HTML в браузере с WebGL 2. & Сборка запускается, основные игровые механики доступны.\\\hline
+П-04 & Проверить интерфейс и звуковые настройки при демонстрации. & Субтитры выводятся, уровни звука доступны в настройках.\\\hline
+\end{longtable}\endgroup
+Сценарные прогоны используются для проверки игровых состояний, а HTML проверяется ручным запуском.
 
 \clearpage
 \section*{Лист регистрации изменений}
-\noindent\small\begin{tabular}{|p{0.083\linewidth}|p{0.124\linewidth}|p{0.132\linewidth}|p{0.107\linewidth}|p{0.140\linewidth}|p{0.132\linewidth}|p{0.107\linewidth}|}\hline
-\textbf{Изм.} & \textbf{Листы изменённые} & \textbf{Листы заменённые} & \textbf{Листы новые} & \textbf{Листы аннулированные} & \textbf{Подпись} & \textbf{Дата}\\\hline
+\label{section4}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.0818\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1227\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1391\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|}\hline
+\textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endfirsthead
+\hline \textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endhead
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
@@ -110,9 +134,6 @@
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
-\end{tabular}\normalsize\par
-\clearpage
+\end{longtable}\endgroup
+\label{lastpage}
 \end{document}

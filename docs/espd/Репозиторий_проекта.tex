@@ -1,0 +1,82 @@
+% Дважды выполнить xelatex в каталоге с документом.
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,left=28mm,right=19mm,top=26mm,bottom=23mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\usepackage{array,longtable,graphicx,fancyhdr}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{9mm}
+\setlength{\parskip}{4pt}
+\sloppy
+\renewcommand{\arraystretch}{1.2}
+\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ВПН.01 РП}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{flushright}\begin{tabular}{l}
+\textbf{УТВЕРЖДАЮ}\\Преподаватель\\
+\rule{29mm}{.3pt} А. А. Кузьмин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+«В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
+Сведения о репозитории\\[7mm]
+ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]
+\normalfont ВПН.01 РП-ЛУ\\[2mm]Листов 1\end{center}
+\vfill\begin{flushright}\begin{tabular}{l}
+Разработал\\Студент группы Б25-517\\
+\rule{29mm}{.3pt} Иван Ерохин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vfill\begin{center}2026\end{center}\clearpage
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{center}Лист утверждения ВПН.01 РП-ЛУ\end{center}\vspace{21mm}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+«В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
+Сведения о репозитории\\[7mm]
+\normalfont ВПН.01 РП\\[2mm]Листов \pageref{lastpage}\end{center}
+\vfill\begin{center}2026\end{center}\clearpage
+\setcounter{page}{2}\pagestyle{espd}
+\section*{Аннотация}
+Документ фиксирует местоположение репозитория и статус подготовки версии 1.0.
+
+\clearpage
+\section*{Содержание}
+\noindent 1 Репозиторий проекта\dotfill \pageref{section1}\par
+\noindent Лист регистрации изменений\dotfill \pageref{section2}\par
+\clearpage
+\section*{1 Репозиторий проекта}
+\label{section1}
+Адрес репозитория GitHub — \url{https://github.com/IvanErokhin754/V-predelah-normy}. Публичная основная ветка содержит 0.1, коммит a5f998a.
+
+Версия 1.0 подготовлена локально в ветке codex/bdz-v1.0. В неё входят исходники, ресурсы, Makefile, тесты, документация и инструкция по сборке. Публикация актуальной версии ожидает подтверждения автора проекта.
+
+В общих слайдах лекции 2 указан GitHub. Пошаговый пример приведён для GitVerse. Для проекта указан существующий GitHub-репозиторий.
+
+\clearpage
+\section*{Лист регистрации изменений}
+\label{section2}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.0818\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1227\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1391\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|}\hline
+\textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endfirsthead
+\hline \textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endhead
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+\end{longtable}\endgroup
+\label{lastpage}
+\end{document}

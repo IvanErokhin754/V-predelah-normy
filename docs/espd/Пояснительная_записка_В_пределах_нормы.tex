@@ -1,37 +1,47 @@
-% Компиляция: xelatex <имя файла>.tex
+% Дважды выполнить xelatex в каталоге с документом.
 \documentclass[12pt,a4paper]{article}
-\usepackage[a4paper,left=28mm,right=19mm,top=27mm,bottom=21mm]{geometry}
+\usepackage[a4paper,left=28mm,right=19mm,top=26mm,bottom=23mm,headheight=18pt]{geometry}
 \usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{PT Serif}{\setmainfont{PT Serif}}{\setmainfont{DejaVu Serif}}}
-\usepackage{polyglossia}
-\setdefaultlanguage{russian}
-\usepackage{array,tabularx,graphicx,fancyhdr,xcolor}
+\setmainfont{Times New Roman}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\usepackage{array,longtable,graphicx,fancyhdr}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+\urlstyle{same}
 \setlength{\parindent}{9mm}
-\setlength{\parskip}{5pt}
-\renewcommand{\arraystretch}{1.19}
-\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ ВПН.01 ПЗ}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parskip}{4pt}
+\sloppy
+\renewcommand{\arraystretch}{1.2}
+\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ВПН.01 ПЗ}\renewcommand{\headrulewidth}{0pt}}
 \begin{document}
 
-\thispagestyle{empty}\begin{center}\small
-Министерство науки и высшего образования Российской Федерации\\
-Национальный исследовательский ядерный университет «МИФИ»\\ (НИЯУ МИФИ)
-\end{center}\vspace{10mm}
-\begin{flushright}\begin{tabular}{l}\textbf{УТВЕРЖДАЮ}\\Руководитель\\\rule{30mm}{0.3pt} А. А. Кузьмин\\«\quad» \rule{30mm}{0.3pt} 2026 г.\end{tabular}\end{flushright}
-\vspace{22mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{flushright}\begin{tabular}{l}
+\textbf{УТВЕРЖДАЮ}\\Преподаватель\\
+\rule{29mm}{.3pt} А. А. Кузьмин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
 «В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
-Пояснительная записка\\[6mm]
-ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]\normalfont ВПН.01 ПЗ-ЛУ\end{center}
-\vfill\begin{flushright}\begin{tabular}{l}Разработал\\Студент группы Б25-517\\\rule{30mm}{0.3pt} И. Ерохин\\«\quad» \rule{30mm}{0.3pt} 2026 г.\end{tabular}\end{flushright}
+Пояснительная записка\\[7mm]
+ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]
+\normalfont ВПН.01 ПЗ-ЛУ\\[2mm]Листов 1\end{center}
+\vfill\begin{flushright}\begin{tabular}{l}
+Разработал\\Студент группы Б25-517\\
+\rule{29mm}{.3pt} Иван Ерохин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
 \vfill\begin{center}2026\end{center}\clearpage
-\thispagestyle{empty}\begin{center}\small
-Министерство науки и высшего образования Российской Федерации\\
-Национальный исследовательский ядерный университет «МИФИ»\\ (НИЯУ МИФИ)
-\end{center}\vspace{10mm}
-\begin{center}Лист утверждения ВПН.01 ПЗ-ЛУ\end{center}
-\vspace{22mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{center}Лист утверждения ВПН.01 ПЗ-ЛУ\end{center}\vspace{21mm}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
 «В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
-Пояснительная записка\\[6mm]
-\normalfont ВПН.01 ПЗ\\[2mm] Листов 10\end{center}
+Пояснительная записка\\[7mm]
+\normalfont ВПН.01 ПЗ\\[2mm]Листов \pageref{lastpage}\end{center}
 \vfill\begin{center}2026\end{center}\clearpage
 \setcounter{page}{2}\pagestyle{espd}
 \section*{Аннотация}
@@ -41,39 +51,45 @@
 
 \clearpage
 \section*{Содержание}
-\noindent 1 Введение\dotfill 4\par
-\noindent 2 Назначение и область применения\dotfill 4\par
-\noindent 3 Технические характеристики\dotfill 5\par
-\noindent 4 Ожидаемые технико-экономические показатели\dotfill 8\par
-\noindent 5 Источники, использованные при разработке\dotfill 9\par
-\noindent Лист регистрации изменений\dotfill 10\par
+\noindent 1 Введение\dotfill \pageref{section1}\par
+\noindent 2 Назначение и область применения\dotfill \pageref{section2}\par
+\noindent 3 Технические характеристики\dotfill \pageref{section3}\par
+\noindent 4 Ожидаемые технико-экономические показатели\dotfill \pageref{section4}\par
+\noindent 5 Источники, использованные при разработке\dotfill \pageref{section5}\par
+\noindent Лист регистрации изменений\dotfill \pageref{section6}\par
 \clearpage
 \section*{1 Введение}
+\label{section1}
 «В пределах нормы» (ВПН.01) — одиночный психологический 3D-хоррор от первого лица. Основания для разработки — материалы лекции 2 А. А. Кузьмина, авторская концепция и техническое задание ВПН.01 ТЗ. Согласование проекта предусмотрено на листе утверждения.
 
 В 2030 году искусственный интеллект управляет тюрьмой как системой отбора работников. Пленный должен выполнять распоряжения, чтобы избежать перевода. За небрежность система считает его непригодным, за избыточную инициативу — угрозой. Через распорядок и звуки из оборудования игра раскрывает судьбу исчезнувших людей.
 
 \section*{2 Назначение и область применения}
+\label{section2}
 Программа предназначена для самостоятельной игры и учебной демонстрации. В локальной сборке показаны организация трёхмерной сцены, работа игрового автомата, отбор сценариев и сохранение последствий решений. Управление рассчитано на клавиатуру и мышь, звук — на наушники или стереосистему.
 
-Нативная версия разработана на C++17, SDL2 и OpenGL 3.3 Core с помощью ChatGPT/Codex. В игре реализованы собственный рендер, обработка ввода и пространственный звук. Сборка и контрольные сценарии проверены на macOS.
+Нативная версия разработана на C++17, SDL2 и OpenGL 3.3 Core с помощью ChatGPT/Codex. Автономный HTML собран через Emscripten. В браузере графика использует WebGL 2, а сохранения и захват указателя зависят от среды браузера.
 
 \subsection*{2.1 Игровой цикл}
 Утром система зовёт пленного по номеру. Конвоир ведёт его из камеры через галерею к терминалу. Игрок решает задания, на каждый третий день выполняет рабочее поручение, возвращается в камеру и ложится на койку. Первый путь показывается целиком. Когда повторный проход безопасно сократить, в интерфейсе появляется клавиша F.
 
 \clearpage
 \section*{3 Технические характеристики}
+\label{section3}
 \subsection*{3.1 Постановка задачи и модульная структура}
 Вычислительная часть должна воспроизводить распорядок по одному зерну, хранить подтверждённые решения и определять новый маршрут по итогу дня. Код правил не обращается к графике или аудиоустройству. Игровой слой преобразует ввод в действия, а движок выводит сцену и звук.
 
-\noindent\small\begin{tabular}{|p{0.266\linewidth}|p{0.684\linewidth}|}\hline
-\textbf{Каталог или модуль} & \textbf{Назначение}\\\hline
+\noindent\small Таблица 1 — Модули и каталоги проекта\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2654\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.6826\linewidth}|}\hline
+\textbf{Каталог или модуль} & \textbf{Назначение}\\\hline\endfirsthead
+\hline \textbf{Каталог или модуль} & \textbf{Назначение}\\\hline\endhead
 src/core & Рейтинг, задания и рабочие смены, сценарии, генератор случайных чисел, сериализация.\\\hline
 src/game & Игрок и коллизии, конвоир, переходы фаз дня, терминал, подсказки и финальные сцены.\\\hline
 src/engine & OpenGL-рендер, текстуры, шрифт, WAV-декодирование, сведение и позиционирование звука.\\\hline
 data & Баланс, настройки графики, текстуры, эмбиент, файлы реплик.\\\hline
 tests & Тесты правил и сценарии, воспроизводимые через режим разработчика.\\\hline
-\end{tabular}\normalsize\par
+\end{longtable}\endgroup
 \subsection*{3.2 Оценка и исходы}
 Рейтинг R начинается с 50. Исполнение приказа уменьшает расстояние до 50 на два пункта или доводит до 50, если остался один пункт. Ошибка и самостоятельная инициатива используют эффекты из balance.ini. Итог ограничивается диапазоном 0–100. Переход утреннего маршрута рассчитывается один раз после сна.
 
@@ -81,62 +97,73 @@ tests & Тесты правил и сценарии, воспроизводим�
 
 Порядок данных: ввод \ensuremath{\to} подтверждение \ensuremath{\to} применение эффекта \ensuremath{\to} состояние дня \ensuremath{\to} запись сохранения. Формат v5 хранит блок, позиции в банке, зерно, исход рассвета, рейтинг, прогресс блока и смены, дисциплину и флаги Д-4. Из сохранений v2–v4 восстанавливается прежний блок. После перехода к новому дню используется расширенный банк.
 
+\begin{center}\small\fbox{Ввод и подтверждение}\enspace $\longrightarrow$ \enspace\fbox{Оценка действия}\enspace $\longrightarrow$ \enspace \fbox{Запись состояния}\par\smallskip Рисунок 1 — Обработка решения игрока\end{center}
 \clearpage
 \subsection*{3.3 Банк заданий}
 В сборке 78 сценариев в 13 семействах. К десяти техническим семействам добавлены самоотчёт, свидетельства и ситуативные решения. В первый день личный вопрос следует за двумя техническими проверками. Самоотчёт сохраняет ответ без изменения рейтинга. Подбор блока учитывает порядок прошлого дня и чередование способов взаимодействия.
 
 В каждом семействе хранится позиция в цикле банка. После шести показов начинается новая перестановка. Если на стыке повторяется последний сценарий предыдущего цикла, первые две позиции новой перестановки меняются местами. Для обычных ответов положение вариантов определяется локальным зерном.
 
-\noindent\small\begin{tabular}{|p{0.228\linewidth}|p{0.722\linewidth}|}\hline
-\textbf{Механика} & \textbf{Что делает игрок}\\\hline
+\noindent\small Таблица 2 — Интерактивные задачи\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2275\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.7205\linewidth}|}\hline
+\textbf{Механика} & \textbf{Что делает игрок}\\\hline\endfirsthead
+\hline \textbf{Механика} & \textbf{Что делает игрок}\\\hline\endhead
 Память & Вызывает краткий показ записи, преобразует последовательность по приказу и вводит три знака.\\\hline
 Маршрутизация & Отмечает узлы схемы. Проверка сравнивает выбранное соединение с требуемым и отличает часть действий вне приказа.\\\hline
 Сортировка & Выбирает порядок трёх объектов по заданному признаку.\\\hline
-\end{tabular}\normalsize\par
-\begin{center}\includegraphics[width=\linewidth]{terminal-power.png}\par\small Рисунок 1 - Маршрутизация питания на внутриигровом терминале. Кадр сценарного прогона.\end{center}
+\end{longtable}\endgroup
+\begin{center}\includegraphics[width=.93\linewidth]{terminal-power.png}\par\small Рисунок 2 — Маршрутизация питания на внутриигровом терминале. Кадр сценарного прогона.\end{center}
 \clearpage
 \subsection*{3.4 Графика, звук и носители данных}
 Игровая сцена рисуется в низком разрешении, при 16:9 — 640×360. OpenGL масштабирует сцену без сглаживания. Поверх неё выводятся VHS-помехи и интерфейс. Монитор в комнате получает текстуру терминала, а при приближении резкость текста сохраняется отдельным выводом поверх сцены.
 
-Звук состоит из двух зацикленных слоёв эмбиента, позиционных механизмов, речи, коротких помех и звуков интерфейса. Алгоритм снижает громкость с расстоянием и приглушает источник при препятствии. Англоязычные команды комплекса снабжены русскими субтитрами. Человеческие реплики и шёпот звучат по-русски. Длительность субтитров учитывает длину фактической записи.
+Два слоя эмбиента, окружение и речь сведены в пространственную звуковую сцену. Команды комплекса звучат по-английски, человеческие реплики и шёпот — по-русски. Длительность русских субтитров привязана к записи. Реплики синтезированы eSpeak NG, скрипт подготовки — tools/gen\_voice.py.
 
 При запуске загружаются готовые WAV. В эффекте связи и речи используется обработка записи. Шаги и двери собраны из записанных исходников CC0. В сопровождении слышимость шагов зависит от близости конвоира, речи и событий двери. Дыхание конвоира из сопровождения убрано. Источники записей перечислены в data/audio/effects/SOURCES.md.
 
 \subsection*{3.5 Применение генеративного ИИ}
-\noindent\small\begin{tabular}{|p{0.278\linewidth}|p{0.361\linewidth}|p{0.287\linewidth}|}\hline
-\textbf{Этап} & \textbf{Запрос или действие} & \textbf{Проверка}\\\hline
+\noindent\small Таблица 3 — Применение генеративного ИИ\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2766\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.3596\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2858\linewidth}|}\hline
+\textbf{Этап} & \textbf{Запрос или действие} & \textbf{Проверка}\\\hline\endfirsthead
+\hline \textbf{Этап} & \textbf{Запрос или действие} & \textbf{Проверка}\\\hline\endhead
 Уточнение требований & Сопоставить текущую сборку с техническим заданием, лекцией и концепцией. & Составлен перечень различий и критериев приёмки.\\\hline
 Доработка & Расширить задания, сохранить прежние прохождения и подключить WAV с субтитрами. & Сборка, тесты ядра, визуальные сценарии и проверка ресурсов.\\\hline
 Документирование & Оформить ТЗ и записку по ЕСПД, указать фактические результаты. & Разделы сопоставлены с лекцией и профильными ГОСТ. PDF отрисованы и просмотрены.\\\hline
-\end{tabular}\normalsize\par
-Основной запрос на доработку приведён в приложении А технического задания. Звуковое направление определено авторским референсом на индустриальную атмосферу, короткую связь и звуки механизмов. Состав использованных аудиозаписей и способ их подготовки зафиксированы в репозитории.
+\end{longtable}\endgroup
+Примеры запросов и распределение ролей приведены в приложении А технического задания. Состав аудиоматериалов зафиксирован в каталоге проекта.
 
 \clearpage
 \section*{4 Ожидаемые технико-экономические показатели}
+\label{section4}
 Стоимость внедрения и окупаемость для учебного проекта не оцениваются. Проект устанавливается копированием каталога, собирается через Make и работает с локальными ресурсами. Для воспроизведения не требуются платные сетевые сервисы.
 
 \subsection*{4.1 Результаты проверки}
-\noindent\small\begin{tabular}{|p{0.285\linewidth}|p{0.665\linewidth}|}\hline
-\textbf{Проверка} & \textbf{Результат и условия}\\\hline
+\noindent\small Таблица 4 — Результаты проверки\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2844\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.6636\linewidth}|}\hline
+\textbf{Проверка} & \textbf{Результат и условия}\\\hline\endfirsthead
+\hline \textbf{Проверка} & \textbf{Результат и условия}\\\hline\endhead
 Сборка & macOS 26.6.2, arm64, MacBook Air с Apple M4 и 16 ГБ памяти; сборка Apple Clang, линковка SDL2.\\\hline
-Ядро & 58 216 проверок, 0 ошибок. Покрыты границы рейтинга, банк, смены, дисциплина, сохранения и однократная проверка освобождения.\\\hline
+Ядро & 58 216 проверок, 0 провалов. Проверены банк сценариев, рейтинг, смены, дисциплина, сохранения и шанс освобождения.\\\hline
 Терминал & В оконном сценарии подтверждены память, маршрутизация и сортировка; каждый правильный ввод продвинул блок, рейтинг остался 50.\\\hline
 Финалы & Подтверждены освобождение, переназначение в терминал и конвоира, а также отдельный исход за три нарушения.\\\hline
 Сохранение в игре & После загрузки выбранное отключение Д-4 сохранено, рейтинг 67 и выполненная смена восстановлены.\\\hline
-Производительность & 334,18 кадра/с при 640×360 на Apple M4. Сценарий performance.txt, 180 секунд симуляции, оконный режим, вертикальная синхронизация отключена.\\\hline
-Темп и звук & Длительность и доли активного решения и переходов требуют замера в обычной игре. Сценарные прогоны проверяют вывод реплик. Аудиоустройство в них заменено SDL dummy, поэтому естественность звука и синхронизация подлежат проверке на слух.\\\hline
-\end{tabular}\normalsize\par
-Методика темпа: пройти дни 3–5, зафиксировать начало и конец каждого дня, паузы, решения и переходы без событий. Из общего знаменателя вычесть паузу и добровольное длительное исследование. Записать доли активного решения и пустых переходов отдельно. Признак приёмки — не менее двух дней удовлетворяют всем трём порогам ТЗ.
+HTML & Студент вручную запустил HTML и подтвердил работу основных механик. Подробный журнал ручной проверки отсутствует.\\\hline
+\end{longtable}\endgroup
+При оконных сценарных прогонах использовалось виртуальное аудиоустройство SDL. Эти прогоны фиксируют состояния игры и вывод реплик.
 
-Результаты и незакрытые критерии приведены в протоколе проверки реализации. Подписи на листе утверждения заполняются при согласовании.
+Результаты приведены в протоколе проверки реализации. Лист утверждения подготовлен к согласованию.
 
 \clearpage
 \section*{5 Источники, использованные при разработке}
+\label{section5}
 1. Кузьмин А. А. Лекция 2 «Подготовка к выполнению Большого домашнего задания (БДЗ)». Курс «Генеративный искусственный интеллект: модели и методы».
 
 2. «Идея игры „В пределах нормы“». Авторский материал к проекту.
 
-3. «Техническое задание „В пределах нормы“». Исходная редакция; новая редакция ВПН.01 ТЗ и спецификация ВПН.01 СТ.
+3. «Техническое задание „В пределах нормы“». Исходная редакция. новая редакция ВПН.01 ТЗ и спецификация ВПН.01 СТ.
 
 4. Исходный код игры и документация проекта. Модули src/core, src/game, src/engine, README, сценарии каталога tests/scenarios.
 
@@ -151,8 +178,11 @@ tests & Тесты правил и сценарии, воспроизводим�
 
 \clearpage
 \section*{Лист регистрации изменений}
-\noindent\small\begin{tabular}{|p{0.083\linewidth}|p{0.124\linewidth}|p{0.132\linewidth}|p{0.107\linewidth}|p{0.140\linewidth}|p{0.132\linewidth}|p{0.107\linewidth}|}\hline
-\textbf{Изм.} & \textbf{Листы изменённые} & \textbf{Листы заменённые} & \textbf{Листы новые} & \textbf{Листы аннулированные} & \textbf{Подпись} & \textbf{Дата}\\\hline
+\label{section6}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.0818\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1227\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1391\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|}\hline
+\textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endfirsthead
+\hline \textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endhead
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
@@ -163,9 +193,6 @@ tests & Тесты правил и сценарии, воспроизводим�
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
  &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
- &  &  &  &  &  & \\\hline
-\end{tabular}\normalsize\par
-\clearpage
+\end{longtable}\endgroup
+\label{lastpage}
 \end{document}

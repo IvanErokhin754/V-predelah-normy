@@ -1,0 +1,94 @@
+% Дважды выполнить xelatex в каталоге с документом.
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,left=28mm,right=19mm,top=26mm,bottom=23mm,headheight=18pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\usepackage{array,longtable,graphicx,fancyhdr}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{9mm}
+\setlength{\parskip}{4pt}
+\sloppy
+\renewcommand{\arraystretch}{1.2}
+\fancypagestyle{espd}{\fancyhf{}\fancyhead[C]{\small\thepage\\ВПН.01 ПР}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{flushright}\begin{tabular}{l}
+\textbf{УТВЕРЖДАЮ}\\Преподаватель\\
+\rule{29mm}{.3pt} А. А. Кузьмин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+«В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
+Протокол проверки реализации\\[7mm]
+ЛИСТ УТВЕРЖДЕНИЯ\\[4mm]
+\normalfont ВПН.01 ПР-ЛУ\\[2mm]Листов 1\end{center}
+\vfill\begin{flushright}\begin{tabular}{l}
+Разработал\\Студент группы Б25-517\\
+\rule{29mm}{.3pt} Иван Ерохин\\«\quad» \rule{29mm}{.3pt} 2026 г.
+\end{tabular}\end{flushright}
+\vfill\begin{center}2026\end{center}\clearpage
+\thispagestyle{empty}\begin{center}
+\small Министерство науки и высшего образования Российской Федерации\\[2mm]
+Национальный исследовательский ядерный университет «МИФИ»\\
+(НИЯУ МИФИ)\end{center}\vspace{11mm}
+\begin{center}Лист утверждения ВПН.01 ПР-ЛУ\end{center}\vspace{21mm}
+\vspace{26mm}\begin{center}\large\bfseries КОМПЬЮТЕРНАЯ ИГРА\\[4mm]
+«В ПРЕДЕЛАХ НОРМЫ»\\[8mm]
+Протокол проверки реализации\\[7mm]
+\normalfont ВПН.01 ПР\\[2mm]Листов \pageref{lastpage}\end{center}
+\vfill\begin{center}2026\end{center}\clearpage
+\setcounter{page}{2}\pagestyle{espd}
+\section*{Аннотация}
+Зафиксированы автоматические проверки нативной сборки, оконные сценарии и ручная проверка HTML по сообщению студента.
+
+\clearpage
+\section*{Содержание}
+\noindent 1 Объект и условия проверки\dotfill \pageref{section1}\par
+\noindent 2 Результаты\dotfill \pageref{section2}\par
+\noindent Лист регистрации изменений\dotfill \pageref{section3}\par
+\clearpage
+\section*{1 Объект и условия проверки}
+\label{section1}
+Проверена локальная версия 1.0. Нативная сборка проверена на macOS arm64 с Apple Clang и SDL2. Для HTML передан один файл со встроенными ресурсами.
+
+\section*{2 Результаты}
+\label{section2}
+\noindent\small Таблица 1 — Результаты проверки\normalsize\par\nopagebreak[4]
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.2654\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.6826\linewidth}|}\hline
+\textbf{Проверка} & \textbf{Наблюдение}\\\hline\endfirsthead
+\hline \textbf{Проверка} & \textbf{Наблюдение}\\\hline\endhead
+Чистая сборка & Команда make -j8 собрала исполняемые файлы игры и тестов.\\\hline
+Правила игры & Команда make test выполнила 58 216 проверок. Провалов 0. Проверены сценарии банка, правила рейтинга, смены, дисциплина и сохранения.\\\hline
+Оконные прогоны & Ранее на текущем игровом коде воспроизведены терминальные задачи, переход на второй день, загрузка после выбора на Д-4 и четыре финальных исхода.\\\hline
+Ручной запуск HTML & Студент подтвердил открытие HTML в браузере и работу основных игровых механик. Пооперационный журнал студентом не предоставлялся.\\\hline
+Сверка нативной и HTML-сборок & В HTML встроены 113 файлов данных, включая 104 WAV. Файлы совпали побайтно с нативными ресурсами. При повторной сборке совпал исполняемый блок HTML. Код игровой логики общий, адаптации относятся к браузерному запуску, рендеру и сохранениям.\\\hline
+\end{longtable}\endgroup
+Оконные сценарии выполнялись с SDL dummy для звука. Они не подтверждают качество звучания на реальном устройстве.
+
+\clearpage
+\section*{Лист регистрации изменений}
+\label{section3}
+\begingroup\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash\hspace{0pt}}p{0.0818\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1227\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1391\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1309\linewidth}|>{\raggedright\arraybackslash\hspace{0pt}}p{0.1063\linewidth}|}\hline
+\textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endfirsthead
+\hline \textbf{Изм.} & \textbf{Измен. листы} & \textbf{Замен. листы} & \textbf{Новые листы} & \textbf{Аннулир. листы} & \textbf{Подпись} & \textbf{Дата}\\\hline\endhead
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+ &  &  &  &  &  & \\\hline
+\end{longtable}\endgroup
+\label{lastpage}
+\end{document}
